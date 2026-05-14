@@ -6,7 +6,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, ArrowLeft, Briefcase, Award, Shield, BookOpen, Calculator, Landmark, TrainFront, Scale, CheckSquare, Square } from 'lucide-react';
+import { ChevronRight, ArrowLeft, Briefcase, Award, Shield, BookOpen, Calculator, Landmark, TrainFront, Scale, CheckSquare, Square, Gavel, FileText } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export default function GovJobsPage() {
@@ -19,23 +19,25 @@ export default function GovJobsPage() {
   });
 
   const exams = [
-    { name: 'BCS Preliminary', icon: Shield, color: 'text-indigo-600', subjects: ['Bangla', 'English', 'GK BD', 'GK Int', 'Math', 'Mental Ability', 'ICT'] },
+    { name: 'BCS Preliminary', icon: Shield, color: 'text-indigo-600', subjects: ['Bangla', 'English', 'GK BD', 'GK Int', 'Math', 'Mental Ability', 'ICT', 'Ethics & Geography'] },
     { name: 'Bank Jobs (Gov & Pvt)', icon: Landmark, color: 'text-teal-600', subjects: ['Math', 'English', 'ICT', 'GK Banking', 'Bangla'] },
     { name: 'Primary Teacher', icon: BookOpen, color: 'text-orange-600', subjects: ['Bangla', 'English', 'Mathematics', 'GK'] },
     { name: 'NTRCA (Teacher Reg)', icon: Award, color: 'text-pink-600', subjects: ['School Level', 'College Level', 'School Level-2'] },
-    { name: 'Railway & PSC (Non-Cadre)', icon: TrainFront, color: 'text-slate-600', subjects: ['General Knowledge', 'Math', 'English', 'Bangla'] },
+    { name: 'Railway Recruitment', icon: TrainFront, color: 'text-slate-600', subjects: ['General Knowledge', 'Math', 'English', 'Bangla'] },
     { name: 'Defense & Police', icon: Scale, color: 'text-red-700', subjects: ['General IQ', 'English', 'Math', 'Bangla'] },
-    { name: 'Food & Audit Dept', icon: Briefcase, color: 'text-emerald-600', subjects: ['Dept Specific', 'GK', 'Math', 'English'] }
+    { name: 'Audit & Accounts', icon: Calculator, color: 'text-emerald-600', subjects: ['Accounting', 'Audit', 'GK', 'Math', 'English'] },
+    { name: 'PSC Non-Cadre', icon: Gavel, color: 'text-blue-700', subjects: ['Bangla', 'English', 'Math', 'GK'] },
+    { name: 'Ministries & Others', icon: FileText, color: 'text-amber-600', subjects: ['General Knowledge', 'Math', 'English', 'ICT'] }
   ];
 
   const jobTopics: Record<string, string[]> = {
-    'Math': ['Percentage', 'Profit & Loss', 'Interest', 'Algebra', 'Trigonometry', 'Geometry'],
-    'Bangla': ['Literature', 'Grammar', 'Spelling', 'Vocabulary', 'Idioms'],
-    'English': ['Parts of Speech', 'Tense', 'Vocabulary', 'Idioms', 'Sentence Correction'],
-    'GK BD': ['Liberation War', 'Geography', 'Economy', 'Recent Bangladesh'],
-    'GK Int': ['Global Politics', 'International Orgs', 'Recent World'],
-    'ICT': ['Computer Basics', 'Networking', 'Internet', 'Software'],
-    'Mental Ability': ['Pattern Recognition', 'Logical Deduction', 'Numerical Series']
+    'Math': ['Percentage', 'Profit & Loss', 'Interest', 'Algebra', 'Trigonometry', 'Geometry', 'Logarithm', 'Set & Function'],
+    'Bangla': ['Literature (Ancient)', 'Literature (Modern)', 'Grammar', 'Spelling', 'Vocabulary', 'Idioms'],
+    'English': ['Parts of Speech', 'Tense', 'Vocabulary', 'Idioms', 'Sentence Correction', 'Translation'],
+    'GK BD': ['Liberation War', 'Geography', 'Economy', 'Recent Bangladesh', 'Constitution', 'History'],
+    'GK Int': ['Global Politics', 'International Orgs', 'Recent World', 'Science & Tech'],
+    'ICT': ['Computer Basics', 'Networking', 'Internet', 'Software', 'Programming'],
+    'Mental Ability': ['Pattern Recognition', 'Logical Deduction', 'Numerical Series', 'Blood Relation']
   };
 
   const handleNextStep = (field: string, value: any) => {
@@ -54,7 +56,7 @@ export default function GovJobsPage() {
   };
 
   const currentSubjects = exams.find(e => e.name === selection.examType)?.subjects || [];
-  const currentTopics = jobTopics[selection.subject] || ['General Practice', 'Previous Year Questions'];
+  const currentTopics = jobTopics[selection.subject] || ['General Practice', 'Previous Year Questions', 'Special Mock Test'];
 
   return (
     <div className="min-h-screen bg-background">
@@ -63,7 +65,7 @@ export default function GovJobsPage() {
       <main className="container mx-auto px-6 py-20 max-w-4xl">
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold font-headline mb-4">Government Jobs Portal</h1>
-          <p className="text-muted-foreground text-lg">Specialized mock tests for BCS, Banks, NTRCA, and more.</p>
+          <p className="text-muted-foreground text-lg">Specialized mock tests for BCS, Banks, NTRCA, Railway, and more.</p>
         </div>
 
         <div className="flex justify-between items-center mb-12 max-w-xs mx-auto">
@@ -79,15 +81,15 @@ export default function GovJobsPage() {
 
         <AnimatePresence mode="wait">
           {step === 1 && (
-            <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {exams.map((e) => (
                 <Card key={e.name} className="rounded-[24px] cursor-pointer hover:border-primary border-2 border-transparent transition-all shadow-lg overflow-hidden group" onClick={() => handleNextStep('examType', e.name)}>
                   <CardContent className="p-8 text-center flex flex-col items-center">
                     <div className="w-14 h-14 bg-muted rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                       <e.icon className={`w-7 h-7 ${e.color}`} />
                     </div>
-                    <h3 className="text-xl font-bold mb-1">{e.name}</h3>
-                    <p className="text-xs text-muted-foreground">Comprehensive prep for {e.name}.</p>
+                    <h3 className="text-lg font-bold mb-1 leading-tight">{e.name}</h3>
+                    <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">Prepare for Success</p>
                   </CardContent>
                 </Card>
               ))}
