@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
@@ -5,6 +6,15 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 type Language = 'en' | 'bn';
 type Theme = 'light' | 'dark';
 type Role = 'student' | 'teacher' | 'admin';
+
+export interface ExamSelection {
+  category: 'Academic' | 'Admission' | 'Gov Jobs' | 'Skills';
+  medium?: string;
+  class?: string;
+  group?: string;
+  subject?: string;
+  topics: string[];
+}
 
 interface AppContextType {
   language: Language;
@@ -16,15 +26,18 @@ interface AppContextType {
   isLoggedIn: boolean;
   login: (role: Role) => void;
   logout: () => void;
+  examSelection: ExamSelection | null;
+  setExamSelection: (selection: ExamSelection | null) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-export function AppProvider({ children }: { children: React.ReactNode }) {
+export function AppProvider({ children }: { children: React.Node }) {
   const [language, setLanguage] = useState<Language>('en');
   const [theme, setTheme] = useState<Theme>('light');
   const [role, setRole] = useState<Role>('student');
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [examSelection, setExamSelection] = useState<ExamSelection | null>(null);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme') as Theme;
@@ -69,6 +82,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         isLoggedIn,
         login,
         logout,
+        examSelection,
+        setExamSelection,
       }}
     >
       {children}

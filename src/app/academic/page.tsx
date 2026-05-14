@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, GraduationCap, ArrowLeft, Book, CheckSquare, Square, Users, Globe } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useApp } from '@/context/app-context';
 
 const ACADEMIC_DATA: Record<string, any> = {
   "Bangla Version": {
@@ -116,7 +117,7 @@ const ACADEMIC_DATA: Record<string, any> = {
       }
     }
   },
-  "English Version": {}, // Same as Bangla Version, will mirror in component logic
+  "English Version": {},
   "Cambridge": {
     "Primary (Class 1-5)": {
       "English": ["Reading Skills", "Writing Skills", "Grammar", "Vocabulary", "Creative Writing", "Comprehension"],
@@ -197,6 +198,7 @@ ACADEMIC_DATA["English Version"] = ACADEMIC_DATA["Bangla Version"];
 
 export default function AcademicPage() {
   const router = useRouter();
+  const { setExamSelection } = useApp();
   const [step, setStep] = useState(1);
   const [selection, setSelection] = useState({
     medium: '',
@@ -267,6 +269,18 @@ export default function AcademicPage() {
         : [...prev.topics.filter(t => t !== 'Whole Book'), topic];
       return { ...prev, topics: newTopics };
     });
+  };
+
+  const handleProceedToExam = () => {
+    setExamSelection({
+      category: 'Academic',
+      medium: selection.medium,
+      class: selection.class,
+      group: selection.group,
+      subject: selection.subject,
+      topics: selection.topics
+    });
+    router.push('/exam-hub');
   };
 
   const handleBack = () => {
@@ -405,7 +419,7 @@ export default function AcademicPage() {
               </div>
 
               <Button 
-                onClick={() => router.push('/exam-hub')} 
+                onClick={handleProceedToExam} 
                 disabled={selection.topics.length === 0} 
                 className="w-full h-14 rounded-2xl text-lg font-bold shadow-xl"
               >
