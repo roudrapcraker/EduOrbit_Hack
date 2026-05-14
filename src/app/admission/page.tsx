@@ -6,35 +6,53 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, GraduationCap, ArrowLeft, Search, Building2, Stethoscope, Landmark } from 'lucide-react';
+import { ChevronRight, GraduationCap, ArrowLeft, Building2, Stethoscope, Search, CheckSquare, Square } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 export default function AdmissionPage() {
+  const router = useRouter();
   const [step, setStep] = useState(1);
   const [selection, setSelection] = useState({
     target: '',
-    subject: ''
+    subject: '',
+    topics: [] as string[]
   });
 
   const targets = [
-    { name: 'Engineering', icon: Building2, color: 'text-orange-500' },
-    { name: 'Medical', icon: Stethoscope, color: 'text-red-500' },
-    { name: 'General University', icon: GraduationCap, color: 'text-blue-500' },
-    { name: 'Business (IBA)', icon: Landmark, color: 'text-purple-500' }
+    { name: 'Engineering', icon: Building2, color: 'text-orange-500', subjects: ['Mathematics', 'Physics', 'Chemistry', 'English'] },
+    { name: 'Medical', icon: Stethoscope, color: 'text-red-500', subjects: ['Biology', 'Chemistry', 'Physics', 'General Knowledge', 'English'] },
+    { name: 'University (Unit-A)', icon: GraduationCap, color: 'text-blue-500', subjects: ['Math', 'Physics', 'Chemistry', 'Biology'] },
+    { name: 'University (Unit-B/C/D)', icon: Search, color: 'text-purple-500', subjects: ['Bangla', 'English', 'General Knowledge', 'Analytical'] }
   ];
 
-  const subjects = {
-    'Engineering': ['Mathematics', 'Physics', 'Chemistry', 'English'],
-    'Medical': ['Biology', 'Chemistry', 'Physics', 'General Knowledge', 'English'],
-    'General University': ['Bangla', 'English', 'General Knowledge', 'Logic'],
-    'Business (IBA)': ['Mathematics', 'Analytical Ability', 'English']
+  const admissionTopics: Record<string, string[]> = {
+    'Mathematics': ['Calculus', 'Complex Numbers', 'Trigonometry', 'Statics & Dynamics', 'Vectors'],
+    'Physics': ['Mechanics', 'Electricity', 'Wave & Optics', 'Modern Physics', 'Thermodynamics'],
+    'Chemistry': ['Organic Chemistry', 'Periodic Properties', 'Solutions & Solubility', 'Inorganic Chemistry'],
+    'Biology': ['Botany', 'Zoology', 'Human Physiology', 'Cell Biology', 'Genetics'],
+    'General Knowledge': ['Bangladesh History', 'International Affairs', 'Recent Events', 'Geography'],
+    'Bangla': ['Grammar', 'Literature (Selected)', 'Vocabulary', 'Idioms'],
+    'English': ['Reading Comprehension', 'Sentence Correction', 'Vocabulary', 'Grammar'],
+    'Analytical': ['Critical Reasoning', 'Data Sufficiency', 'Logic Puzzles']
   };
 
-  const handleNext = (field: string, value: string) => {
+  const handleNextStep = (field: string, value: any) => {
     setSelection({ ...selection, [field]: value });
     setStep(step + 1);
   };
 
-  const handleBack = () => setStep(step - 1);
+  const handleToggleTopic = (topic: string) => {
+    setSelection(prev => {
+      if (topic === 'All Topics') return { ...prev, topics: prev.topics.includes('All Topics') ? [] : ['All Topics'] };
+      const newTopics = prev.topics.includes(topic) 
+        ? prev.topics.filter(t => t !== topic) 
+        : [...prev.topics.filter(t => t !== 'All Topics'), topic];
+      return { ...prev, topics: newTopics };
+    });
+  };
+
+  const currentSubjects = targets.find(t => t.name === selection.target)?.subjects || [];
+  const currentTopics = admissionTopics[selection.subject] || ['General Practice'];
 
   return (
     <div className="min-h-screen bg-background">
@@ -43,41 +61,31 @@ export default function AdmissionPage() {
       <main className="container mx-auto px-6 py-20 max-w-4xl">
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold font-headline mb-4">Admission Portal</h1>
-          <p className="text-muted-foreground text-lg">Prepare for your dream university with specialized mock tests.</p>
+          <p className="text-muted-foreground text-lg">Prepare for University Admission exams with targeted topics.</p>
         </div>
 
         <div className="flex justify-between items-center mb-12 max-w-xs mx-auto">
-          {[1, 2].map((s) => (
+          {[1, 2, 3].map((s) => (
             <div key={s} className="flex items-center gap-2">
               <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold transition-all ${step >= s ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'}`}>
                 {s}
               </div>
-              {s < 2 && <div className={`h-1 w-8 rounded-full ${step > s ? 'bg-primary' : 'bg-muted'}`} />}
+              {s < 3 && <div className={`h-1 w-8 rounded-full ${step > s ? 'bg-primary' : 'bg-muted'}`} />}
             </div>
           ))}
         </div>
 
         <AnimatePresence mode="wait">
           {step === 1 && (
-            <motion.div
-              key="step1"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="grid grid-cols-1 md:grid-cols-2 gap-6"
-            >
+            <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {targets.map((t) => (
-                <Card 
-                  key={t.name} 
-                  className="rounded-[24px] cursor-pointer hover:border-primary border-2 border-transparent transition-all shadow-lg hover:shadow-2xl overflow-hidden group"
-                  onClick={() => handleNext('target', t.name)}
-                >
+                <Card key={t.name} className="rounded-[24px] cursor-pointer hover:border-primary border-2 border-transparent transition-all shadow-lg overflow-hidden group" onClick={() => handleNextStep('target', t.name)}>
                   <CardContent className="p-10 text-center flex flex-col items-center">
                     <div className="w-16 h-16 bg-muted rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                       <t.icon className={`w-8 h-8 ${t.color}`} />
                     </div>
                     <h3 className="text-2xl font-bold mb-2">{t.name}</h3>
-                    <p className="text-muted-foreground">Master the entrance exams for {t.name.toLowerCase()} units.</p>
+                    <p className="text-sm text-muted-foreground">Expert prep for {t.name} exams.</p>
                   </CardContent>
                 </Card>
               ))}
@@ -85,37 +93,48 @@ export default function AdmissionPage() {
           )}
 
           {step === 2 && (
-            <motion.div
-              key="step2"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="space-y-6"
-            >
-              <Button variant="ghost" onClick={handleBack} className="flex items-center gap-2">
-                <ArrowLeft className="w-4 h-4" /> Back to Units
-              </Button>
+            <motion.div key="step2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6">
+              <Button variant="ghost" onClick={() => setStep(1)} className="gap-2"><ArrowLeft className="w-4 h-4" /> Units</Button>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {(subjects[selection.target as keyof typeof subjects] || []).map((s) => (
-                  <Card 
-                    key={s} 
-                    className="rounded-[20px] cursor-pointer border hover:border-accent hover:shadow-xl transition-all"
-                    onClick={() => {
-                        window.location.href = '/exam-hub';
-                    }}
-                  >
+                {currentSubjects.map((s) => (
+                  <Card key={s} className="rounded-[20px] cursor-pointer border hover:border-accent hover:shadow-xl transition-all" onClick={() => handleNextStep('subject', s)}>
                     <CardContent className="p-6 flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 bg-accent/10 rounded-xl flex items-center justify-center">
-                          <Search className="text-accent w-6 h-6" />
-                        </div>
-                        <span className="font-bold text-lg">{s}</span>
-                      </div>
+                      <span className="font-bold text-lg">{s}</span>
                       <ChevronRight className="w-5 h-5 text-muted-foreground" />
                     </CardContent>
                   </Card>
                 ))}
               </div>
+            </motion.div>
+          )}
+
+          {step === 3 && (
+            <motion.div key="step3" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6">
+              <Button variant="ghost" onClick={() => setStep(2)} className="gap-2"><ArrowLeft className="w-4 h-4" /> Subjects</Button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Card 
+                  className={`rounded-[20px] cursor-pointer border-2 transition-all ${selection.topics.includes('All Topics') ? 'border-primary bg-primary/5' : 'border-muted'}`}
+                  onClick={() => handleToggleTopic('All Topics')}
+                >
+                  <CardContent className="p-6 flex items-center gap-4">
+                    {selection.topics.includes('All Topics') ? <CheckSquare className="text-primary" /> : <Square className="text-muted-foreground" />}
+                    <span className="font-bold text-xl">Full Question Bank</span>
+                  </CardContent>
+                </Card>
+                {currentTopics.map((topic) => (
+                  <Card 
+                    key={topic} 
+                    className={`rounded-[20px] cursor-pointer border-2 transition-all ${selection.topics.includes(topic) ? 'border-primary bg-primary/5' : 'border-muted'}`}
+                    onClick={() => handleToggleTopic(topic)}
+                  >
+                    <CardContent className="p-6 flex items-center gap-4">
+                      {selection.topics.includes(topic) ? <CheckSquare className="text-primary" /> : <Square className="text-muted-foreground" />}
+                      <span className="font-semibold">{topic}</span>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+              <Button onClick={() => router.push('/exam-hub')} disabled={selection.topics.length === 0} className="w-full h-14 rounded-2xl font-bold shadow-xl">Start Exam</Button>
             </motion.div>
           )}
         </AnimatePresence>
