@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -15,8 +16,24 @@ export default function AcademicPage() {
     subject: ''
   });
 
-  const mediums = ['Bangla Version', 'English Version'];
-  const classes = Array.from({ length: 12 }, (_, i) => `Class ${i + 1}`);
+  const mediums = [
+    { name: 'Bangla Version', desc: 'National Curriculum (NCTB) in Bangla' },
+    { name: 'English Version', desc: 'National Curriculum (NCTB) in English' },
+    { name: 'English Medium', desc: 'Edexcel / Cambridge Curriculum' }
+  ];
+  
+  const getClasses = () => {
+    if (selection.medium === 'English Medium') {
+      return [
+        ...Array.from({ length: 10 }, (_, i) => `Grade ${i + 1}`),
+        'O Level',
+        'A Level (AS)',
+        'A Level (A2)'
+      ];
+    }
+    return Array.from({ length: 12 }, (_, i) => `Class ${i + 1}`);
+  };
+
   const subjects = ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'English', 'ICT', 'Bangla'];
 
   const handleNext = (field: string, value: string) => {
@@ -25,6 +42,8 @@ export default function AcademicPage() {
   };
 
   const handleBack = () => setStep(step - 1);
+
+  const classesList = getClasses();
 
   return (
     <div className="min-h-screen bg-background">
@@ -54,20 +73,20 @@ export default function AcademicPage() {
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
-              className="grid grid-cols-1 md:grid-cols-2 gap-6"
+              className="grid grid-cols-1 md:grid-cols-3 gap-6"
             >
               {mediums.map((m) => (
                 <Card 
-                  key={m} 
+                  key={m.name} 
                   className="rounded-[24px] cursor-pointer hover:border-primary border-2 border-transparent transition-all shadow-lg hover:shadow-2xl overflow-hidden group"
-                  onClick={() => handleNext('medium', m)}
+                  onClick={() => handleNext('medium', m.name)}
                 >
-                  <CardContent className="p-10 text-center flex flex-col items-center">
+                  <CardContent className="p-8 text-center flex flex-col items-center">
                     <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                       <Book className="w-8 h-8 text-primary" />
                     </div>
-                    <h3 className="text-2xl font-bold mb-2">{m}</h3>
-                    <p className="text-muted-foreground">Select your preferred medium of instruction.</p>
+                    <h3 className="text-xl font-bold mb-2 leading-tight">{m.name}</h3>
+                    <p className="text-sm text-muted-foreground">{m.desc}</p>
                   </CardContent>
                 </Card>
               ))}
@@ -82,18 +101,24 @@ export default function AcademicPage() {
               exit={{ opacity: 0, x: -20 }}
               className="space-y-6"
             >
-              <Button variant="ghost" onClick={handleBack} className="flex items-center gap-2">
-                <ArrowLeft className="w-4 h-4" /> Back to Medium
-              </Button>
+              <div className="flex items-center justify-between">
+                <Button variant="ghost" onClick={handleBack} className="flex items-center gap-2">
+                  <ArrowLeft className="w-4 h-4" /> Back to Medium
+                </Button>
+                <div className="px-4 py-1.5 bg-primary/10 rounded-full text-xs font-bold text-primary">
+                  Selected: {selection.medium}
+                </div>
+              </div>
+              
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                {classes.map((c) => (
+                {classesList.map((c) => (
                   <Card 
                     key={c} 
                     className="rounded-[20px] cursor-pointer hover:bg-primary hover:text-white transition-all border-none shadow-md"
                     onClick={() => handleNext('class', c)}
                   >
                     <CardContent className="p-6 text-center">
-                      <span className="font-bold text-lg">{c}</span>
+                      <span className="font-bold text-sm md:text-base">{c}</span>
                     </CardContent>
                   </Card>
                 ))}
@@ -109,9 +134,15 @@ export default function AcademicPage() {
               exit={{ opacity: 0, x: -20 }}
               className="space-y-6"
             >
-              <Button variant="ghost" onClick={handleBack} className="flex items-center gap-2">
-                <ArrowLeft className="w-4 h-4" /> Back to Classes
-              </Button>
+               <div className="flex items-center justify-between">
+                <Button variant="ghost" onClick={handleBack} className="flex items-center gap-2">
+                  <ArrowLeft className="w-4 h-4" /> Back to Grades
+                </Button>
+                <div className="px-4 py-1.5 bg-accent/10 rounded-full text-xs font-bold text-accent">
+                  {selection.medium} • {selection.class}
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {subjects.map((s) => (
                   <Card 
