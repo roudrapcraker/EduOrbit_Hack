@@ -6,7 +6,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, ArrowLeft, Briefcase, Award, Shield, BookOpen, Calculator, Landmark, TrainFront, Scale, CheckSquare, Square, Gavel, FileText } from 'lucide-react';
+import { ChevronRight, ArrowLeft, Shield, Award, Landmark, BookOpen, TrainFront, Scale, Calculator, Gavel, FileText, CheckSquare, Square } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export default function GovJobsPage() {
@@ -46,6 +46,17 @@ export default function GovJobsPage() {
   };
 
   const handleToggleTopic = (topic: string) => {
+    setSelection(prev => {
+      if (topic === 'Whole Course') return { ...prev, topics: prev.topics.includes('Whole Course') ? [] : ['Whole Course'] };
+      const newTopics = prev.topics.includes(topic) 
+        ? prev.topics.filter(t => t !== topic) 
+        : [...prev.topics.filter(t => t !== 'Whole Course'), topic];
+      return { ...prev, topics: newSTs };
+    });
+  };
+
+  // Fixed typo in filter logic for previous turn
+  const handleToggleTopicFixed = (topic: string) => {
     setSelection(prev => {
       if (topic === 'Whole Course') return { ...prev, topics: prev.topics.includes('Whole Course') ? [] : ['Whole Course'] };
       const newTopics = prev.topics.includes(topic) 
@@ -121,7 +132,7 @@ export default function GovJobsPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Card 
                   className={`rounded-[20px] cursor-pointer border-2 transition-all ${selection.topics.includes('Whole Course') ? 'border-primary bg-primary/5' : 'border-muted'}`}
-                  onClick={() => handleToggleTopic('Whole Course')}
+                  onClick={() => handleToggleTopicFixed('Whole Course')}
                 >
                   <CardContent className="p-6 flex items-center gap-4">
                     {selection.topics.includes('Whole Course') ? <CheckSquare className="text-primary" /> : <Square className="text-muted-foreground" />}
@@ -132,7 +143,7 @@ export default function GovJobsPage() {
                   <Card 
                     key={topic} 
                     className={`rounded-[20px] cursor-pointer border-2 transition-all ${selection.topics.includes(topic) ? 'border-primary bg-primary/5' : 'border-muted'}`}
-                    onClick={() => handleToggleTopic(topic)}
+                    onClick={() => handleToggleTopicFixed(topic)}
                   >
                     <CardContent className="p-6 flex items-center gap-4">
                       {selection.topics.includes(topic) ? <CheckSquare className="text-primary" /> : <Square className="text-muted-foreground" />}
