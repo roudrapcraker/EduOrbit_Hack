@@ -6,27 +6,42 @@ import { translations } from '@/lib/translations';
 import { Button } from '@/components/ui/button';
 import { Moon, Sun, Globe, User, BookOpen } from 'lucide-react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 
 export function Navbar() {
   const { language, setLanguage, theme, toggleTheme, isLoggedIn, logout, role } = useApp();
   const t = translations[language];
 
   return (
-    <nav className="sticky top-0 z-50 glass border-b px-6 py-4 flex items-center justify-between">
+    <motion.nav 
+      initial={{ y: -100 }}
+      animate={{ y: 0 }}
+      className="sticky top-0 z-50 glass border-b px-6 py-4 flex items-center justify-between"
+    >
       <div className="flex items-center gap-2">
-        <div className="bg-primary p-2 rounded-xl">
+        <motion.div 
+          whileHover={{ rotate: 360 }}
+          transition={{ duration: 0.5 }}
+          className="bg-primary p-2 rounded-xl shadow-lg shadow-primary/30"
+        >
           <BookOpen className="text-white w-6 h-6" />
-        </div>
+        </motion.div>
         <Link href="/" className="text-2xl font-bold font-headline text-primary">
-          LuminaPrep <span className="text-accent">AI</span>
+          EduOrbit <span className="text-accent">AI</span>
         </Link>
       </div>
 
       <div className="hidden md:flex items-center gap-8 text-sm font-medium">
-        <Link href="/academic" className="hover:text-primary transition-colors">{t.academic}</Link>
-        <Link href="/admission" className="hover:text-primary transition-colors">{t.admission}</Link>
-        <Link href="/skills" className="hover:text-primary transition-colors">{t.skills}</Link>
-        <Link href="/gov-jobs" className="hover:text-primary transition-colors">{t.govJobs}</Link>
+        {['academic', 'admission', 'skills', 'gov-jobs'].map((path) => (
+          <Link 
+            key={path} 
+            href={`/${path}`} 
+            className="hover:text-primary transition-colors relative group"
+          >
+            {t[path.replace('-', '') as keyof typeof t] || path}
+            <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full" />
+          </Link>
+        ))}
       </div>
 
       <div className="flex items-center gap-4">
@@ -49,10 +64,12 @@ export function Navbar() {
           </div>
         ) : (
           <Link href="/login">
-            <Button className="rounded-full px-6 shadow-xl hover:shadow-primary/30 transition-all">{t.login}</Button>
+            <Button className="rounded-full px-6 shadow-xl hover:shadow-primary/30 transition-all transform hover:scale-105">
+              {t.login}
+            </Button>
           </Link>
         )}
       </div>
-    </nav>
+    </motion.nav>
   );
 }

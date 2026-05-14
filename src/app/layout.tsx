@@ -4,14 +4,14 @@ import { AppProvider } from '@/context/app-context';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'LuminaPrep AI - Advanced Exam Preparation Platform',
+  title: 'EduOrbit AI - Next-Gen Exam Preparation Platform',
   description: 'AI-powered adaptive learning and exam engine for academic, admission, and skill development.',
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: React.Node;
 }>) {
   return (
     <html lang="en">
