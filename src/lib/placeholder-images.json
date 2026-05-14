@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-bg",
+      "description": "Abstract educational background with nodes and connections",
+      "imageUrl": "https://picsum.photos/seed/edu-hero/1920/1080",
+      "imageHint": "Education technology"
+    },
+    {
+      "id": "student-avatar",
+      "description": "Professional student portrait",
+      "imageUrl": "https://picsum.photos/seed/student/200/200",
+      "imageHint": "Portrait student"
+    },
+    {
+      "id": "math-course",
+      "description": "Mathematics blackboard and calculator",
+      "imageUrl": "https://picsum.photos/seed/math/800/600",
+      "imageHint": "Mathematics"
+    },
+    {
+      "id": "chem-course",
+      "description": "Chemistry lab equipment",
+      "imageUrl": "https://picsum.photos/seed/chem/800/600",
+      "imageHint": "Chemistry"
+    }
+  ]
 }

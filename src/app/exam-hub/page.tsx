@@ -1,0 +1,207 @@
+"use client";
+
+import React, { useState, useEffect } from 'react';
+import { Navbar } from '@/components/layout/Navbar';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Clock, CheckCircle, AlertCircle, ArrowRight, Loader2 } from 'lucide-react';
+
+export default function ExamHubPage() {
+  const [started, setStarted] = useState(false);
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [score, setScore] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const [timer, setTimer] = useState(600); // 10 minutes
+  const [selectedOption, setSelectedOption] = useState<number | null>(null);
+
+  const questions = [
+    {
+      q: "What is the derivative of x^2?",
+      options: ["x", "2x", "x^2", "1"],
+      correct: 1
+    },
+    {
+      q: "If f(x) = sin(x), what is f'(x)?",
+      options: ["cos(x)", "-cos(x)", "sin(x)", "tan(x)"],
+      correct: 0
+    },
+    {
+      q: "What is the limit of (1/x) as x approaches infinity?",
+      options: ["1", "Infinity", "0", "-1"],
+      correct: 2
+    }
+  ];
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (started && !finished && timer > 0) {
+      interval = setInterval(() => {
+        setTimer((prev) => prev - 1);
+      }, 1000);
+    } else if (timer === 0) {
+      setFinished(true);
+    }
+    return () => clearInterval(interval);
+  }, [started, finished, timer]);
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const handleAnswer = () => {
+    if (selectedOption === questions[currentQuestion].correct) {
+      setScore(score + 1);
+    }
+    
+    if (currentQuestion + 1 < questions.length) {
+      setCurrentQuestion(currentQuestion + 1);
+      setSelectedOption(null);
+    } else {
+      setFinished(true);
+    }
+  };
+
+  if (!started) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <Navbar />
+        <main className="flex-1 flex items-center justify-center p-6">
+          <Card className="max-w-xl w-full rounded-[32px] shadow-2xl overflow-hidden border-none text-center">
+            <CardHeader className="pt-12">
+              <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                <Clock className="w-10 h-10 text-primary" />
+              </div>
+              <CardTitle className="text-3xl font-headline">Calculus Mock Exam</CardTitle>
+            </CardHeader>
+            <CardContent className="pb-12 px-10">
+              <div className="grid grid-cols-2 gap-4 mb-8">
+                <div className="bg-muted/50 p-4 rounded-2xl">
+                  <p className="text-xs text-muted-foreground uppercase font-bold mb-1">Duration</p>
+                  <p className="font-bold">10 Minutes</p>
+                </div>
+                <div className="bg-muted/50 p-4 rounded-2xl">
+                  <p className="text-xs text-muted-foreground uppercase font-bold mb-1">Questions</p>
+                  <p className="font-bold">{questions.length} Items</p>
+                </div>
+              </div>
+              <Button onClick={() => setStarted(true)} size="lg" className="w-full rounded-2xl h-14 text-lg font-bold shadow-xl">
+                Start Exam
+              </Button>
+            </CardContent>
+          </Card>
+        </main>
+      </div>
+    );
+  }
+
+  if (finished) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <Navbar />
+        <main className="flex-1 flex items-center justify-center p-6">
+          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
+            <Card className="max-w-xl w-full rounded-[40px] shadow-2xl overflow-hidden border-none text-center p-12">
+              <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-8">
+                <CheckCircle className="w-12 h-12 text-green-600" />
+              </div>
+              <h2 className="text-4xl font-bold mb-4 font-headline">Exam Completed!</h2>
+              <p className="text-muted-foreground mb-12 text-lg">You've successfully finished the Calculus practice set.</p>
+              
+              <div className="flex justify-center items-center gap-12 mb-12">
+                <div>
+                  <p className="text-4xl font-bold text-primary">{score}/{questions.length}</p>
+                  <p className="text-sm text-muted-foreground">Final Score</p>
+                </div>
+                <div className="w-px h-12 bg-border" />
+                <div>
+                  <p className="text-4xl font-bold text-accent">{Math.round((score / questions.length) * 100)}%</p>
+                  <p className="text-sm text-muted-foreground">Accuracy</p>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Button className="flex-1 rounded-2xl h-12 shadow-lg" onClick={() => window.location.reload()}>Try Again</Button>
+                <Button variant="outline" className="flex-1 rounded-2xl h-12 border-2" onClick={() => window.location.href='/dashboard/student'}>Go to Dashboard</Button>
+              </div>
+            </Card>
+          </motion.div>
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      <nav className="glass sticky top-0 border-b px-6 py-4 flex items-center justify-between z-10">
+        <div className="flex items-center gap-4">
+          <span className="font-bold text-primary">Calculus Hub</span>
+          <div className="px-3 py-1 bg-primary/10 rounded-full text-xs font-bold text-primary">MCQ Mode</div>
+        </div>
+        <div className="flex items-center gap-6">
+          <div className="flex items-center gap-2 font-mono font-bold text-xl">
+             <Clock className="w-5 h-5 text-accent" /> {formatTime(timer)}
+          </div>
+          <Button variant="destructive" size="sm" onClick={() => setFinished(true)}>Submit Early</Button>
+        </div>
+      </nav>
+
+      <main className="flex-1 flex flex-col max-w-4xl mx-auto w-full p-6 pt-12">
+        <div className="mb-8">
+          <div className="flex justify-between items-center mb-4">
+             <span className="text-sm font-bold text-muted-foreground uppercase tracking-widest">Question {currentQuestion + 1} of {questions.length}</span>
+             <span className="text-sm font-bold text-primary">{Math.round(((currentQuestion + 1) / questions.length) * 100)}%</span>
+          </div>
+          <Progress value={((currentQuestion + 1) / questions.length) * 100} className="h-3 rounded-full" />
+        </div>
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentQuestion}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            className="flex-1"
+          >
+            <h2 className="text-3xl font-bold font-body leading-snug mb-12">{questions[currentQuestion].q}</h2>
+            
+            <div className="grid grid-cols-1 gap-4 mb-12">
+              {questions[currentQuestion].options.map((opt, i) => (
+                <button
+                  key={i}
+                  onClick={() => setSelectedOption(i)}
+                  className={`flex items-center p-6 rounded-[24px] border-2 text-left transition-all ${
+                    selectedOption === i 
+                    ? 'border-primary bg-primary/5 shadow-lg' 
+                    : 'border-muted hover:border-primary/30 hover:bg-muted/50'
+                  }`}
+                >
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold mr-6 ${
+                    selectedOption === i ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'
+                  }`}>
+                    {String.fromCharCode(65 + i)}
+                  </div>
+                  <span className="text-xl font-medium">{opt}</span>
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        </AnimatePresence>
+
+        <div className="mt-auto pb-12 flex justify-end">
+          <Button 
+            onClick={handleAnswer} 
+            disabled={selectedOption === null}
+            size="lg" 
+            className="rounded-full px-12 h-14 text-lg font-bold flex items-center gap-2 shadow-xl"
+          >
+            {currentQuestion + 1 === questions.length ? "Finish Exam" : "Next Question"} <ArrowRight className="w-5 h-5" />
+          </Button>
+        </div>
+      </main>
+    </div>
+  );
+}

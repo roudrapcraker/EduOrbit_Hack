@@ -1,0 +1,58 @@
+"use client";
+
+import React from 'react';
+import { useApp } from '@/context/app-context';
+import { translations } from '@/lib/translations';
+import { Button } from '@/components/ui/button';
+import { Moon, Sun, Globe, User, BookOpen } from 'lucide-react';
+import Link from 'next/link';
+
+export function Navbar() {
+  const { language, setLanguage, theme, toggleTheme, isLoggedIn, logout, role } = useApp();
+  const t = translations[language];
+
+  return (
+    <nav className="sticky top-0 z-50 glass border-b px-6 py-4 flex items-center justify-between">
+      <div className="flex items-center gap-2">
+        <div className="bg-primary p-2 rounded-xl">
+          <BookOpen className="text-white w-6 h-6" />
+        </div>
+        <Link href="/" className="text-2xl font-bold font-headline text-primary">
+          LuminaPrep <span className="text-accent">AI</span>
+        </Link>
+      </div>
+
+      <div className="hidden md:flex items-center gap-8 text-sm font-medium">
+        <Link href="/academic" className="hover:text-primary transition-colors">{t.academic}</Link>
+        <Link href="/admission" className="hover:text-primary transition-colors">{t.admission}</Link>
+        <Link href="/skills" className="hover:text-primary transition-colors">{t.skills}</Link>
+        <Link href="/gov-jobs" className="hover:text-primary transition-colors">{t.govJobs}</Link>
+      </div>
+
+      <div className="flex items-center gap-4">
+        <Button variant="ghost" size="icon" onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}>
+          <Globe className="w-5 h-5" />
+          <span className="sr-only">Toggle Language</span>
+        </Button>
+        <Button variant="ghost" size="icon" onClick={toggleTheme}>
+          {theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+        </Button>
+        
+        {isLoggedIn ? (
+          <div className="flex items-center gap-4">
+            <Link href={`/dashboard/${role}`}>
+              <Button className="rounded-full shadow-lg hover:shadow-primary/20">{t.dashboard}</Button>
+            </Link>
+            <Button variant="outline" size="icon" onClick={logout} className="rounded-full">
+              <User className="w-5 h-5" />
+            </Button>
+          </div>
+        ) : (
+          <Link href="/login">
+            <Button className="rounded-full px-6 shadow-xl hover:shadow-primary/30 transition-all">{t.login}</Button>
+          </Link>
+        )}
+      </div>
+    </nav>
+  );
+}
