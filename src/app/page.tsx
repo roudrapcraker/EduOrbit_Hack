@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Navbar } from '@/components/layout/Navbar';
@@ -7,17 +8,18 @@ import { GraduationCap, BookOpen, Briefcase, Award, Search, BrainCircuit } from 
 import { motion } from 'framer-motion';
 import { useApp } from '@/context/app-context';
 import { translations } from '@/lib/translations';
+import Link from 'next/link';
 
 export default function Home() {
   const { language } = useApp();
   const t = translations[language];
 
   const categories = [
-    { icon: GraduationCap, title: t.academic, desc: "Classes 1-12 | MCQ & Written", color: "bg-blue-500" },
-    { icon: Search, title: t.admission, desc: "Engineering, Medical, Varsity", color: "bg-indigo-600" },
-    { icon: BrainCircuit, title: "SAT & GRE", desc: "Global Exam Readiness", color: "bg-purple-600" },
-    { icon: Briefcase, title: t.govJobs, desc: "BCS, Bank, Railway & More", color: "bg-teal-600" },
-    { icon: Award, title: t.skills, desc: "AI, Web, Design & Language", color: "bg-orange-500" },
+    { icon: GraduationCap, title: t.academic, desc: "Classes 1-12 | MCQ & Written", color: "bg-blue-500", href: "/academic" },
+    { icon: Search, title: t.admission, desc: "Engineering, Medical, Varsity", color: "bg-indigo-600", href: "/admission" },
+    { icon: BrainCircuit, title: "SAT & GRE", desc: "Global Exam Readiness", color: "bg-purple-600", href: "/admission" },
+    { icon: Briefcase, title: t.govJobs, desc: "BCS, Bank, Railway & More", color: "bg-teal-600", href: "/gov-jobs" },
+    { icon: Award, title: t.skills, desc: "AI, Web, Design & Language", color: "bg-orange-500", href: "/skills" },
   ];
 
   return (
@@ -36,15 +38,17 @@ export default function Home() {
               viewport={{ once: true }}
               transition={{ duration: 0.3, delay: i * 0.1 }}
             >
-              <Card className="h-full border-none shadow-lg hover:shadow-2xl transition-all cursor-pointer group rounded-3xl overflow-hidden">
-                <CardContent className="p-8 flex flex-col items-center text-center">
-                  <div className={`p-4 rounded-2xl ${cat.color} text-white mb-6 group-hover:scale-110 transition-transform`}>
-                    <cat.icon className="w-8 h-8" />
-                  </div>
-                  <h3 className="text-xl font-bold font-headline mb-3">{cat.title}</h3>
-                  <p className="text-sm text-muted-foreground">{cat.desc}</p>
-                </CardContent>
-              </Card>
+              <Link href={cat.href}>
+                <Card className="h-full border-none shadow-lg hover:shadow-2xl transition-all cursor-pointer group rounded-3xl overflow-hidden">
+                  <CardContent className="p-8 flex flex-col items-center text-center">
+                    <div className={`p-4 rounded-2xl ${cat.color} text-white mb-6 group-hover:scale-110 transition-transform`}>
+                      <cat.icon className="w-8 h-8" />
+                    </div>
+                    <h3 className="text-xl font-bold font-headline mb-3">{cat.title}</h3>
+                    <p className="text-sm text-muted-foreground">{cat.desc}</p>
+                  </CardContent>
+                </Card>
+              </Link>
             </motion.div>
           ))}
         </div>
