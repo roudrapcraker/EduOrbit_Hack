@@ -31,7 +31,12 @@ export default function LoginPage() {
       await signInWithEmailAndPassword(auth, email, password);
       setRole(role);
       toast.success(`Welcome back!`, { id: toastId });
-      router.push(`/dashboard/${role}`);
+      
+      // Small delay for UX
+      setTimeout(() => {
+        router.push(`/dashboard/${role}`);
+      }, 500);
+      
     } catch (error: any) {
       setLoading(false);
       toast.error(error.message || "Login Failed", { id: toastId });
@@ -47,7 +52,11 @@ export default function LoginPage() {
       await signInWithPopup(auth, provider);
       setRole('student'); // Default for social login
       toast.success("Social login successful!", { id: toastId });
-      router.push('/dashboard/student');
+      
+      setTimeout(() => {
+        router.push('/dashboard/student');
+      }, 500);
+      
     } catch (error: any) {
       setLoading(false);
       toast.error(error.message || "Social Login Failed", { id: toastId });

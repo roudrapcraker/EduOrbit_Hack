@@ -59,16 +59,18 @@ export default function RegisterPage() {
       });
 
       setRole(selectedRole);
-      toast.success(`Welcome to EduOrbit, ${displayName}!`, { id: toastId });
+      toast.success(`Welcome to EduOrbit, ${displayName}! Account created successfully.`, { id: toastId });
       
-      // Navigate immediately
-      router.push(`/dashboard/${selectedRole}`);
+      // Navigate to dashboard after small delay to show success
+      setTimeout(() => {
+        router.push(`/dashboard/${selectedRole}`);
+      }, 500);
+
     } catch (error: any) {
-      setLoading(false); // Reset loading state if there's an error
-      toast.error(error.message || "Registration failed", { id: toastId });
+      setLoading(false);
+      const errorMessage = error.message || "Registration failed. Please try again.";
+      toast.error(errorMessage, { id: toastId });
     }
-    // Note: We don't set loading to false in finally if successful because router.push is async 
-    // and we want to prevent multiple clicks while the page is transitioning.
   };
 
   return (
