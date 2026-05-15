@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -13,21 +14,23 @@ import { studentAdaptivePractice, StudentAdaptivePracticeOutput } from '@/ai/flo
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 
 export default function StudentDashboard() {
-  const { language } = useApp();
+  const { language, user } = useApp();
   const t = translations[language];
   const [aiAnalysis, setAiAnalysis] = useState<StudentAdaptivePracticeOutput | null>(null);
   const [loadingAi, setLoadingAi] = useState(false);
+
+  const firstName = user?.displayName?.split(' ')[0] || 'Explorer';
 
   useEffect(() => {
     fetchAiInsights();
   }, []);
 
   const fetchAiInsights = async () => {
+    if (!user) return;
     setLoadingAi(true);
     try {
-      // Example data for analysis
       const result = await studentAdaptivePractice({
-        studentId: "student_001",
+        studentId: user.uid,
         currentSubject: "Mathematics",
         currentChapter: "Calculus",
         examType: "MCQ",
@@ -58,10 +61,10 @@ export default function StudentDashboard() {
       
       <main className="container mx-auto px-6 py-12">
         <header className="mb-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <h1 className="text-4xl font-bold font-headline mb-2">{t.welcome}, Sadek! 👋</h1>
+          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
+            <h1 className="text-4xl font-bold font-headline mb-2">{t.welcome}, {firstName}! 👋</h1>
             <p className="text-muted-foreground">Here's your personalized learning journey summary.</p>
-          </div>
+          </motion.div>
           <Button className="rounded-full h-12 px-8 shadow-lg hover:shadow-primary/30 flex items-center gap-2">
              {t.startExam}
           </Button>
@@ -157,7 +160,7 @@ export default function StudentDashboard() {
                   </div>
                   <div>
                     <h2 className="text-2xl font-bold font-headline">{t.recommendations}</h2>
-                    <p className="text-sm text-muted-foreground">Personalized by Lumina AI Insight engine.</p>
+                    <p className="text-sm text-muted-foreground">Personalized by EduOrbit AI Insight engine.</p>
                   </div>
                 </div>
                 

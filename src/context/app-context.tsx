@@ -2,8 +2,9 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { useUser, useAuth } from '@/firebase';
+import { useUser, useAuth, useFirestore } from '@/firebase';
 import { signOut } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
 
 type Language = 'en' | 'bn';
 type Theme = 'light' | 'dark';
@@ -27,7 +28,7 @@ interface AppContextType {
   setRole: (role: Role) => void;
   isLoggedIn: boolean;
   user: any;
-  login: (role: Role) => void; // Legacy for simulation
+  login: (role: Role) => void; 
   logout: () => void;
   examSelection: ExamSelection | null;
   setExamSelection: (selection: ExamSelection | null) => void;
@@ -35,15 +36,20 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+const USER_METADATA_KEY = 'eduorbit_user_session';
+const EXPIRY_TIME = 7 * 24 * 60 * 60 * 1000; // 7 days in ms
+
 export function AppProvider({ children }: { children: React.Node }) {
-  const { user, isLoading } = useUser();
+  const { user, isLoading: isUserLoading } = useUser();
   const auth = useAuth();
+  const db = useFirestore();
   const [language, setLanguage] = useState<Language>('en');
   const [theme, setTheme] = useState<Theme>('light');
   const [role, setRole] = useState<Role>('student');
   const [examSelection, setExamSelection] = useState<ExamSelection | null>(null);
 
   useEffect(() => {
+    // Load local settings
     const savedTheme = localStorage.getItem('theme') as Theme;
     const savedLang = localStorage.getItem('language') as Language;
     if (savedTheme) {
@@ -51,7 +57,48 @@ export function AppProvider({ children }: { children: React.Node }) {
       document.documentElement.classList.toggle('dark', savedTheme === 'dark');
     }
     if (savedLang) setLanguage(savedLang);
-  }, []);
+
+    // Check session expiry
+    const checkSession = async () => {
+      const sessionData = localStorage.getItem(USER_METADATA_KEY);
+      if (sessionData) {
+        const { loginAt, savedRole } = JSON.parse(sessionData);
+        if (Date.now() - loginAt > EXPIRY_TIME) {
+          localStorage.removeItem(USER_METADATA_KEY);
+          if (auth) await signOut(auth);
+        } else if (savedRole) {
+          setRole(savedRole);
+        }
+      }
+    };
+    checkSession();
+  }, [auth]);
+
+  // Update session info when user or role changes
+  useEffect(() => {
+    if (user && !isUserLoading) {
+      const session = {
+        uid: user.uid,
+        savedRole: role,
+        loginAt: Date.now()
+      };
+      localStorage.setItem(USER_METADATA_KEY, JSON.stringify(session));
+    }
+  }, [user, role, isUserLoading]);
+
+  // Sync role with Firestore if user exists but role is default
+  useEffect(() => {
+    const fetchRole = async () => {
+      if (user && db) {
+        const docRef = doc(db, 'users', user.uid);
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          setRole(docSnap.data().role as Role);
+        }
+      }
+    };
+    fetchRole();
+  }, [user, db]);
 
   const toggleTheme = () => {
     const newTheme = theme === 'light' ? 'dark' : 'light';
@@ -72,6 +119,7 @@ export function AppProvider({ children }: { children: React.Node }) {
   const logout = async () => {
     if (auth) {
       await signOut(auth);
+      localStorage.removeItem(USER_METADATA_KEY);
     }
   };
 
@@ -92,7 +140,7 @@ export function AppProvider({ children }: { children: React.Node }) {
         setExamSelection,
       }}
     >
-      {!isLoading && children}
+      {!isUserLoading && children}
     </AppContext.Provider>
   );
 }
