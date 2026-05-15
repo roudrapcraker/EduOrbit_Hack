@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -6,20 +7,19 @@ import { useApp } from '@/context/app-context';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardContent, CardFooter, CardTitle, CardDescription } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { BookOpen, Mail, UserPlus } from 'lucide-react';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { BookOpen, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { useAuth, useFirestore } from '@/firebase';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { useToast } from '@/hooks/use-toast';
+import toast from 'react-hot-toast';
 
 export default function RegisterPage() {
   const router = useRouter();
   const auth = useAuth();
   const db = useFirestore();
-  const { toast } = useToast();
   const { setRole } = useApp();
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState('');
@@ -28,17 +28,18 @@ export default function RegisterPage() {
   const [selectedRole, setSelectedRole] = useState<'student' | 'teacher'>('student');
 
   const handleRegister = async () => {
-    if (!auth || !db) return;
+    if (!auth || !db) {
+      toast.error("Firebase services not initialized.");
+      return;
+    }
     if (!email || !password || !displayName) {
-      toast({
-        variant: "destructive",
-        title: "Missing Information",
-        description: "Please fill in all fields.",
-      });
+      toast.error("Please fill in all fields.");
       return;
     }
 
     setLoading(true);
+    const toastId = toast.loading("Creating your EduOrbit account...");
+    
     try {
       // 1. Create User in Firebase Auth
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
@@ -58,21 +59,16 @@ export default function RegisterPage() {
       });
 
       setRole(selectedRole);
-      toast({
-        title: "Account Created",
-        description: `Welcome to EduOrbit, ${displayName}!`,
-      });
+      toast.success(`Welcome to EduOrbit, ${displayName}!`, { id: toastId });
       
+      // Navigate immediately
       router.push(`/dashboard/${selectedRole}`);
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Registration Failed",
-        description: error.message,
-      });
-    } finally {
-      setLoading(false);
+      setLoading(false); // Reset loading state if there's an error
+      toast.error(error.message || "Registration failed", { id: toastId });
     }
+    // Note: We don't set loading to false in finally if successful because router.push is async 
+    // and we want to prevent multiple clicks while the page is transitioning.
   };
 
   return (
@@ -105,7 +101,7 @@ export default function RegisterPage() {
           <CardContent className="px-8 pb-8">
             <div className="space-y-4">
               <div className="space-y-2">
-                <label className="text-sm font-bold ml-1">I am a...</label>
+                <label className="text-sm font-bold ml-1 text-muted-foreground">I am a...</label>
                 <Tabs 
                   value={selectedRole} 
                   onValueChange={(val) => setSelectedRole(val as 'student' | 'teacher')} 

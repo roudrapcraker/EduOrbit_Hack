@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Navbar } from '@/components/layout/Navbar';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
@@ -12,6 +12,7 @@ import { translations } from '@/lib/translations';
 import { TrendingUp, Award, Clock, BookOpen, BrainCircuit, PlayCircle, Loader2 } from 'lucide-react';
 import { studentAdaptivePractice, StudentAdaptivePracticeOutput } from '@/ai/flows/student-adaptive-practice-flow';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import Link from 'next/link';
 
 export default function StudentDashboard() {
   const { language, user } = useApp();
@@ -19,16 +20,18 @@ export default function StudentDashboard() {
   const [aiAnalysis, setAiAnalysis] = useState<StudentAdaptivePracticeOutput | null>(null);
   const [loadingAi, setLoadingAi] = useState(false);
 
+  // Extract first name for personalization
   const firstName = user?.displayName?.split(' ')[0] || 'Explorer';
 
   useEffect(() => {
     fetchAiInsights();
-  }, []);
+  }, [user]);
 
   const fetchAiInsights = async () => {
     if (!user) return;
     setLoadingAi(true);
     try {
+      // In a real app, this would fetch the student's actual performance from Firestore first
       const result = await studentAdaptivePractice({
         studentId: user.uid,
         currentSubject: "Mathematics",
@@ -65,9 +68,11 @@ export default function StudentDashboard() {
             <h1 className="text-4xl font-bold font-headline mb-2">{t.welcome}, {firstName}! 👋</h1>
             <p className="text-muted-foreground">Here's your personalized learning journey summary.</p>
           </motion.div>
-          <Button className="rounded-full h-12 px-8 shadow-lg hover:shadow-primary/30 flex items-center gap-2">
-             {t.startExam}
-          </Button>
+          <Link href="/academic">
+            <Button className="rounded-full h-12 px-8 shadow-lg hover:shadow-primary/30 flex items-center gap-2">
+              {t.startExam}
+            </Button>
+          </Link>
         </header>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">

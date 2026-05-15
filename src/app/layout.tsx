@@ -2,7 +2,8 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { AppProvider } from '@/context/app-context';
-import { Toaster } from '@/components/ui/toaster';
+import { Toaster as ShadcnToaster } from '@/components/ui/toaster';
+import { Toaster as HotToaster } from 'react-hot-toast';
 import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
@@ -26,7 +27,8 @@ export default function RootLayout({
         <FirebaseClientProvider>
           <AppProvider>
             {children}
-            <Toaster />
+            <ShadcnToaster />
+            <HotToaster position="top-center" reverseOrder={false} />
           </AppProvider>
         </FirebaseClientProvider>
       </body>

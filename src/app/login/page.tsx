@@ -13,12 +13,11 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { useAuth } from '@/firebase';
 import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
-import { useToast } from '@/hooks/use-toast';
+import toast from 'react-hot-toast';
 
 export default function LoginPage() {
   const router = useRouter();
   const auth = useAuth();
-  const { toast } = useToast();
   const { setRole } = useApp();
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState('');
@@ -27,37 +26,31 @@ export default function LoginPage() {
   const handleEmailLogin = async (role: 'student' | 'teacher' | 'admin') => {
     if (!auth) return;
     setLoading(true);
+    const toastId = toast.loading(`Logging in as ${role}...`);
     try {
       await signInWithEmailAndPassword(auth, email, password);
       setRole(role);
+      toast.success(`Welcome back!`, { id: toastId });
       router.push(`/dashboard/${role}`);
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Login Failed",
-        description: error.message,
-      });
-    } finally {
       setLoading(false);
+      toast.error(error.message || "Login Failed", { id: toastId });
     }
   };
 
   const handleGoogleLogin = async () => {
     if (!auth) return;
     setLoading(true);
+    const toastId = toast.loading("Connecting to Google...");
     try {
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
       setRole('student'); // Default for social login
+      toast.success("Social login successful!", { id: toastId });
       router.push('/dashboard/student');
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Social Login Failed",
-        description: error.message,
-      });
-    } finally {
       setLoading(false);
+      toast.error(error.message || "Social Login Failed", { id: toastId });
     }
   };
 
