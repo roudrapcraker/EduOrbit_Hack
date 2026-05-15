@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
@@ -140,7 +139,7 @@ export function AppProvider({ children }: { children: React.Node }) {
         setExamSelection,
       }}
     >
-      {!isUserLoading && children}
+      {children}
     </AppContext.Provider>
   );
 }
