@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -7,27 +8,61 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardContent, CardFooter, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { BookOpen, Github, Mail, Orbit } from 'lucide-react';
+import { BookOpen, Github, Mail } from 'lucide-react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { useAuth } from '@/firebase';
+import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
+import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login } = useApp();
+  const auth = useAuth();
+  const { toast } = useToast();
+  const { setRole } = useApp();
   const [loading, setLoading] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
-  const handleLogin = (role: 'student' | 'teacher' | 'admin') => {
+  const handleEmailLogin = async (role: 'student' | 'teacher' | 'admin') => {
+    if (!auth) return;
     setLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      login(role);
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      setRole(role);
       router.push(`/dashboard/${role}`);
-    }, 1500);
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Login Failed",
+        description: error.message,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    if (!auth) return;
+    setLoading(true);
+    try {
+      const provider = new GoogleAuthProvider();
+      await signInWithPopup(auth, provider);
+      setRole('student'); // Default for social login
+      router.push('/dashboard/student');
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Social Login Failed",
+        description: error.message,
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 relative overflow-hidden">
-      {/* Decorative blobs */}
       <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[100px] animate-pulse" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-accent/10 rounded-full blur-[100px] animate-pulse" />
 
@@ -63,11 +98,23 @@ export default function LoginPage() {
               
               <TabsContent value="student">
                 <div className="space-y-4 pt-4">
-                  <Input placeholder="Email Address" type="email" className="h-14 rounded-2xl bg-white/50 border-2" />
-                  <Input placeholder="Password" type="password" className="h-14 rounded-2xl bg-white/50 border-2" />
+                  <Input 
+                    placeholder="Email Address" 
+                    type="email" 
+                    className="h-14 rounded-2xl bg-white/50 border-2"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                  <Input 
+                    placeholder="Password" 
+                    type="password" 
+                    className="h-14 rounded-2xl bg-white/50 border-2"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
                   <Button 
                     className="w-full h-14 rounded-2xl text-lg font-bold shadow-2xl shadow-primary/30 transform transition hover:scale-[1.02]" 
-                    onClick={() => handleLogin('student')}
+                    onClick={() => handleEmailLogin('student')}
                     disabled={loading}
                   >
                     {loading ? "Authenticating..." : "Login as Student"}
@@ -77,11 +124,23 @@ export default function LoginPage() {
               
               <TabsContent value="teacher">
                  <div className="space-y-4 pt-4">
-                  <Input placeholder="Staff Email" type="email" className="h-14 rounded-2xl bg-white/50 border-2" />
-                  <Input placeholder="Password" type="password" className="h-14 rounded-2xl bg-white/50 border-2" />
+                  <Input 
+                    placeholder="Staff Email" 
+                    type="email" 
+                    className="h-14 rounded-2xl bg-white/50 border-2"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                  <Input 
+                    placeholder="Password" 
+                    type="password" 
+                    className="h-14 rounded-2xl bg-white/50 border-2"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
                   <Button 
                     className="w-full h-14 rounded-2xl text-lg font-bold shadow-2xl shadow-accent/30 bg-accent hover:bg-accent/90 transform transition hover:scale-[1.02]" 
-                    onClick={() => handleLogin('teacher')}
+                    onClick={() => handleEmailLogin('teacher')}
                     disabled={loading}
                   >
                     {loading ? "Verifying..." : "Login as Teacher"}
@@ -91,11 +150,23 @@ export default function LoginPage() {
 
               <TabsContent value="admin">
                  <div className="space-y-4 pt-4">
-                  <Input placeholder="Admin Identity" type="text" className="h-14 rounded-2xl bg-white/50 border-2" />
-                  <Input placeholder="Security Token" type="password" className="h-14 rounded-2xl bg-white/50 border-2" />
+                  <Input 
+                    placeholder="Admin Email" 
+                    type="email" 
+                    className="h-14 rounded-2xl bg-white/50 border-2"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                  <Input 
+                    placeholder="Security Token" 
+                    type="password" 
+                    className="h-14 rounded-2xl bg-white/50 border-2"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
                   <Button 
                     className="w-full h-14 rounded-2xl text-lg font-bold shadow-2xl shadow-slate-900/30 bg-slate-900 hover:bg-slate-800 transform transition hover:scale-[1.02]" 
-                    onClick={() => handleLogin('admin')}
+                    onClick={() => handleEmailLogin('admin')}
                     disabled={loading}
                   >
                     {loading ? "Entering Vault..." : "Access Control"}
@@ -114,10 +185,15 @@ export default function LoginPage() {
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <Button variant="outline" className="h-14 rounded-2xl flex items-center gap-2 border-2 hover:bg-white/50 backdrop-blur-sm">
+              <Button 
+                variant="outline" 
+                className="h-14 rounded-2xl flex items-center gap-2 border-2 hover:bg-white/50 backdrop-blur-sm"
+                onClick={handleGoogleLogin}
+                disabled={loading}
+              >
                 <Mail className="w-5 h-5" /> Google
               </Button>
-              <Button variant="outline" className="h-14 rounded-2xl flex items-center gap-2 border-2 hover:bg-white/50 backdrop-blur-sm">
+              <Button variant="outline" className="h-14 rounded-2xl flex items-center gap-2 border-2 hover:bg-white/50 backdrop-blur-sm" disabled>
                 <Github className="w-5 h-5" /> Github
               </Button>
             </div>

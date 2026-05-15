@@ -2,6 +2,8 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useUser, useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
 
 type Language = 'en' | 'bn';
 type Theme = 'light' | 'dark';
@@ -24,7 +26,8 @@ interface AppContextType {
   role: Role;
   setRole: (role: Role) => void;
   isLoggedIn: boolean;
-  login: (role: Role) => void;
+  user: any;
+  login: (role: Role) => void; // Legacy for simulation
   logout: () => void;
   examSelection: ExamSelection | null;
   setExamSelection: (selection: ExamSelection | null) => void;
@@ -33,10 +36,11 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export function AppProvider({ children }: { children: React.Node }) {
+  const { user, isLoading } = useUser();
+  const auth = useAuth();
   const [language, setLanguage] = useState<Language>('en');
   const [theme, setTheme] = useState<Theme>('light');
   const [role, setRole] = useState<Role>('student');
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [examSelection, setExamSelection] = useState<ExamSelection | null>(null);
 
   useEffect(() => {
@@ -63,11 +67,12 @@ export function AppProvider({ children }: { children: React.Node }) {
 
   const login = (selectedRole: Role) => {
     setRole(selectedRole);
-    setIsLoggedIn(true);
   };
 
-  const logout = () => {
-    setIsLoggedIn(false);
+  const logout = async () => {
+    if (auth) {
+      await signOut(auth);
+    }
   };
 
   return (
@@ -79,14 +84,15 @@ export function AppProvider({ children }: { children: React.Node }) {
         toggleTheme,
         role,
         setRole,
-        isLoggedIn,
+        isLoggedIn: !!user,
+        user,
         login,
         logout,
         examSelection,
         setExamSelection,
       }}
     >
-      {children}
+      {!isLoading && children}
     </AppContext.Provider>
   );
 }
