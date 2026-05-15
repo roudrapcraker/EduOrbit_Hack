@@ -5,10 +5,11 @@
  * (Project Settings > General > Your apps).
  */
 export const firebaseConfig = {
-  apiKey: "AIzaSyB-REPLACE-WITH-YOUR-REAL-KEY-IN-CONSOLE",
-  authDomain: "eduorbit-ai.firebaseapp.com",
-  projectId: "eduorbit-ai",
-  storageBucket: "eduorbit-ai.firebasestorage.app",
-  messagingSenderId: "1234567890",
-  appId: "1:1234567890:web:abcdef1234567890",
+  apiKey: "AIzaSyATDugb6baR5VeP-FRDUaDAz_Y1wwnZ8oM",
+  authDomain: "eduorbit-cb322.firebaseapp.com",
+  projectId: "eduorbit-cb322",
+  storageBucket: "eduorbit-cb322.firebasestorage.app",
+  messagingSenderId: "363190779410",
+  appId: "1:363190779410:web:89e7b68aa8c3a695ff62cb",
+  measurementId: "G-67NJVHPQY1"
 };
