@@ -22,7 +22,8 @@ import {
   FileText, 
   X,
   Camera,
-  Orbit
+  Orbit,
+  LayoutGrid
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getQuestionsForSelection } from '@/lib/sample-questions';
@@ -104,6 +105,8 @@ export default function ExamHubPage() {
       reader.readAsDataURL(file);
     }
   };
+
+  const answeredCount = userAnswers.filter(a => a !== null && a !== '').length;
 
   if (phase === 'config') {
     return (
@@ -222,100 +225,143 @@ export default function ExamHubPage() {
         </div>
       </nav>
 
-      <main className="flex-1 flex flex-col max-w-5xl mx-auto w-full p-8">
-        <div className="mb-10 p-2 glass rounded-[24px]">
-          <div className="flex flex-wrap gap-2.5">
-            {questions.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => setCurrentQuestion(i)}
-                className={cn(
-                  "w-12 h-12 rounded-2xl font-bold text-base transition-all flex items-center justify-center relative shadow-sm",
-                  currentQuestion === i 
-                    ? "bg-primary text-white ring-4 ring-primary/20" 
-                    : (userAnswers[i] !== null || userImages[i] !== null)
-                      ? "bg-green-100 text-green-700 border-2 border-green-200"
-                      : "bg-muted/50 text-muted-foreground hover:bg-primary/10"
-                )}
+      <main className="flex-1 container mx-auto px-6 py-10">
+        <div className="flex flex-col lg:flex-row gap-10">
+          {/* Main Question Area */}
+          <div className="flex-1 space-y-8">
+            <div className="space-y-3">
+              <div className="flex justify-between text-sm font-bold text-muted-foreground px-1">
+                <span>Progress</span>
+                <span>{Math.round(((currentQuestion + 1) / questions.length) * 100)}%</span>
+              </div>
+              <Progress value={((currentQuestion + 1) / questions.length) * 100} className="h-3 rounded-full" />
+            </div>
+
+            <AnimatePresence mode="wait">
+              <motion.div key={currentQuestion} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
+                <Card className="p-10 glass rounded-[40px] shadow-2xl min-h-[450px] border-none">
+                  <h2 className="text-3xl font-bold font-body leading-tight mb-12">{questions[currentQuestion]?.q}</h2>
+                  
+                  {examMode === 'MCQ' ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {questions[currentQuestion]?.options?.map((opt: string, i: number) => (
+                        <button
+                          key={i}
+                          onClick={() => {
+                            const newAns = [...userAnswers];
+                            newAns[currentQuestion] = i;
+                            setUserAnswers(newAns);
+                          }}
+                          className={cn(
+                            "flex items-center p-6 rounded-[28px] border-2 text-left transition-all group",
+                            userAnswers[currentQuestion] === i ? 'border-primary bg-primary/5' : 'border-muted glass hover:border-primary/50'
+                          )}
+                        >
+                          <div className={cn(
+                            "w-10 h-10 rounded-2xl flex items-center justify-center font-bold mr-5 transition-colors", 
+                            userAnswers[currentQuestion] === i ? 'bg-primary text-white' : 'bg-muted group-hover:bg-primary/20 group-hover:text-primary'
+                          )}>
+                            {String.fromCharCode(65 + i)}
+                          </div>
+                          <span className="text-xl font-bold">{opt}</span>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="space-y-8">
+                      <Textarea 
+                        placeholder="Type your answer here..." 
+                        className="min-h-[250px] rounded-[32px] p-8 text-xl border-2 glass shadow-inner"
+                        value={userAnswers[currentQuestion] as string || ''}
+                        onChange={(e) => {
+                          const newAns = [...userAnswers];
+                          newAns[currentQuestion] = e.target.value;
+                          setUserAnswers(newAns);
+                        }}
+                      />
+                      <div className="flex items-center justify-between">
+                        <Button variant="outline" onClick={() => fileInputRef.current?.click()} className="rounded-full gap-3 h-12 px-6 border-2">
+                          <Camera className="w-5 h-5 text-primary" /> Upload Handwriting Photo
+                        </Button>
+                        <input type="file" className="hidden" ref={fileInputRef} accept="image/*" onChange={handleImageUpload} />
+                        {userImages[currentQuestion] && <div className="text-sm font-bold text-green-600 flex items-center gap-2"><Check className="w-4 h-4" /> Image Uploaded</div>}
+                      </div>
+                    </div>
+                  )}
+                </Card>
+              </motion.div>
+            </AnimatePresence>
+
+            <div className="flex items-center justify-between pt-4">
+              <Button variant="outline" onClick={() => setCurrentQuestion(prev => Math.max(0, prev - 1))} disabled={currentQuestion === 0} className="rounded-full px-10 h-14 font-bold border-2">
+                <ChevronLeft className="w-6 h-6 mr-2" /> Previous
+              </Button>
+              <Button 
+                onClick={() => {
+                  if (currentQuestion + 1 < questions.length) setCurrentQuestion(prev => prev + 1);
+                  else setPhase('result');
+                }} 
+                className="rounded-full px-12 h-16 text-xl font-bold shadow-2xl"
               >
-                {i + 1}
-                {(userAnswers[i] !== null || userImages[i] !== null) && (
-                  <div className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-green-500 rounded-full p-1 text-white">
-                    <Check className="w-full h-full" />
-                  </div>
-                )}
-              </button>
-            ))}
+                {currentQuestion + 1 === questions.length ? "Finish Exam" : "Next Question"} <ArrowRight className="w-6 h-6 ml-2" />
+              </Button>
+            </div>
           </div>
-        </div>
 
-        <div className="mb-10 space-y-3">
-          <Progress value={((currentQuestion + 1) / questions.length) * 100} className="h-3 rounded-full" />
-        </div>
-
-        <AnimatePresence mode="wait">
-          <motion.div key={currentQuestion} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-            <div className="p-10 glass rounded-[40px] shadow-2xl min-h-[400px]">
-              <h2 className="text-3xl font-bold font-body leading-tight mb-12">{questions[currentQuestion]?.q}</h2>
-              
-              {examMode === 'MCQ' ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {questions[currentQuestion]?.options?.map((opt: string, i: number) => (
+          {/* Right Sidebar: Question Palette */}
+          <aside className="w-full lg:w-80 shrink-0">
+            <Card className="rounded-[32px] glass sticky top-28 border-none shadow-xl overflow-hidden">
+              <CardHeader className="pb-4">
+                <div className="flex items-center gap-2 mb-1">
+                  <LayoutGrid className="w-5 h-5 text-primary" />
+                  <CardTitle className="text-lg font-headline">Question Navigator</CardTitle>
+                </div>
+                <CardDescription className="flex justify-between items-center">
+                  <span>Answered: {answeredCount}/{questions.length}</span>
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-5 gap-2.5">
+                  {questions.map((_, i) => (
                     <button
                       key={i}
-                      onClick={() => {
-                        const newAns = [...userAnswers];
-                        newAns[currentQuestion] = i;
-                        setUserAnswers(newAns);
-                      }}
+                      onClick={() => setCurrentQuestion(i)}
                       className={cn(
-                        "flex items-center p-6 rounded-[28px] border-2 text-left transition-all",
-                        userAnswers[currentQuestion] === i ? 'border-primary bg-primary/5' : 'border-muted glass'
+                        "w-full aspect-square rounded-xl font-bold text-sm transition-all flex items-center justify-center relative shadow-sm border-2",
+                        currentQuestion === i 
+                          ? "bg-primary text-white border-primary ring-4 ring-primary/20 scale-110 z-10" 
+                          : (userAnswers[i] !== null && userAnswers[i] !== '') || userImages[i] !== null
+                            ? "bg-green-100 text-green-700 border-green-200"
+                            : "bg-muted/50 text-muted-foreground border-transparent hover:border-primary/30"
                       )}
                     >
-                      <div className={cn("w-10 h-10 rounded-2xl flex items-center justify-center font-bold mr-5", userAnswers[currentQuestion] === i ? 'bg-primary text-white' : 'bg-muted')}>{String.fromCharCode(65 + i)}</div>
-                      <span className="text-xl font-bold">{opt}</span>
+                      {i + 1}
+                      {((userAnswers[i] !== null && userAnswers[i] !== '') || userImages[i] !== null) && currentQuestion !== i && (
+                        <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center text-white border border-white">
+                          <Check className="w-2.5 h-2.5" />
+                        </div>
+                      )}
                     </button>
                   ))}
                 </div>
-              ) : (
-                <div className="space-y-8">
-                  <Textarea 
-                    placeholder="Type your answer here..." 
-                    className="min-h-[250px] rounded-[32px] p-8 text-xl border-2 glass shadow-inner"
-                    value={userAnswers[currentQuestion] as string || ''}
-                    onChange={(e) => {
-                      const newAns = [...userAnswers];
-                      newAns[currentQuestion] = e.target.value;
-                      setUserAnswers(newAns);
-                    }}
-                  />
-                  <div className="flex items-center justify-between">
-                    <Button variant="outline" onClick={() => fileInputRef.current?.click()} className="rounded-full gap-3 h-12 px-6">
-                      <Camera className="w-5 h-5 text-primary" /> Upload Handwriting Photo
-                    </Button>
-                    <input type="file" className="hidden" ref={fileInputRef} accept="image/*" onChange={handleImageUpload} />
-                    {userImages[currentQuestion] && <div className="text-sm font-bold text-green-600 flex items-center gap-2"><Check className="w-4 h-4" /> Image Uploaded</div>}
+
+                <div className="mt-8 space-y-3 pt-6 border-t border-muted-foreground/10">
+                  <div className="flex items-center gap-3 text-xs font-semibold text-muted-foreground">
+                    <div className="w-4 h-4 rounded-md bg-primary" />
+                    <span>Current Question</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-xs font-semibold text-muted-foreground">
+                    <div className="w-4 h-4 rounded-md bg-green-100 border border-green-200" />
+                    <span>Answered</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-xs font-semibold text-muted-foreground">
+                    <div className="w-4 h-4 rounded-md bg-muted/50" />
+                    <span>Unanswered</span>
                   </div>
                 </div>
-              )}
-            </div>
-          </motion.div>
-        </AnimatePresence>
-
-        <div className="mt-12 flex items-center justify-between">
-          <Button variant="outline" onClick={() => setCurrentQuestion(prev => Math.max(0, prev - 1))} disabled={currentQuestion === 0} className="rounded-full px-10 h-14 font-bold">
-            <ChevronLeft className="w-6 h-6 mr-2" /> Previous
-          </Button>
-          <Button 
-            onClick={() => {
-              if (currentQuestion + 1 < questions.length) setCurrentQuestion(prev => prev + 1);
-              else setPhase('result');
-            }} 
-            className="rounded-full px-12 h-16 text-xl font-bold shadow-2xl"
-          >
-            {currentQuestion + 1 === questions.length ? "Finish Exam" : "Next Question"} <ArrowRight className="w-6 h-6 ml-2" />
-          </Button>
+              </CardContent>
+            </Card>
+          </aside>
         </div>
       </main>
     </div>
