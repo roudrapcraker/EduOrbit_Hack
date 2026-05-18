@@ -4,9 +4,29 @@ import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { BookOpen, Github, Twitter, Linkedin, Facebook, Mail, Phone, MapPin } from 'lucide-react';
+import { useApp } from '@/context/app-context';
+import { translations } from '@/lib/translations';
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
+  const { language } = useApp();
+  const t = translations[language];
+
+  const quickLinks = [
+    { name: t.academic, path: '/academic' },
+    { name: t.admission, path: '/admission' },
+    { name: t.govjobs, path: '/gov-jobs' },
+    { name: t.skills, path: '/skills' },
+    { name: t.examHub, path: '/exam-hub' },
+  ];
+
+  const resourceLinks = [
+    { name: t.linkBlog, path: '#' },
+    { name: t.linkCommunity, path: '#' },
+    { name: t.linkHelp, path: '#' },
+    { name: t.linkPartners, path: '#' },
+    { name: t.footerPrivacy, path: '#' },
+  ];
 
   return (
     <footer className="bg-muted/30 border-t pt-24 pb-12 relative overflow-hidden">
@@ -23,7 +43,7 @@ export function Footer() {
               <span className="text-2xl font-bold font-headline text-primary">EduOrbit AI</span>
             </div>
             <p className="text-muted-foreground leading-relaxed">
-              Empowering the next generation of learners with AI-driven precision and personalized educational ecosystems.
+              {t.footerDesc}
             </p>
             <div className="flex gap-4">
               {[Twitter, Github, Linkedin, Facebook].map((Icon, i) => (
@@ -40,12 +60,12 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="font-bold font-headline text-lg mb-6">Quick Links</h4>
+            <h4 className="font-bold font-headline text-lg mb-6">{t.footerQuickLinks}</h4>
             <ul className="space-y-4">
-              {['Academic', 'Admission', 'Gov Jobs', 'Skills', 'Exam Hub'].map((link) => (
-                <li key={link}>
-                  <Link href={`/${link.toLowerCase().replace(' ', '-')}`} className="text-muted-foreground hover:text-primary transition-colors">
-                    {link}
+              {quickLinks.map((link) => (
+                <li key={link.name}>
+                  <Link href={link.path} className="text-muted-foreground hover:text-primary transition-colors">
+                    {link.name}
                   </Link>
                 </li>
               ))}
@@ -53,12 +73,12 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="font-bold font-headline text-lg mb-6">Resources</h4>
+            <h4 className="font-bold font-headline text-lg mb-6">{t.footerResources}</h4>
             <ul className="space-y-4">
-              {['Blog', 'Community', 'Help Center', 'Partners', 'Privacy Policy'].map((link) => (
-                <li key={link}>
-                  <Link href="#" className="text-muted-foreground hover:text-primary transition-colors">
-                    {link}
+              {resourceLinks.map((link) => (
+                <li key={link.name}>
+                  <Link href={link.path} className="text-muted-foreground hover:text-primary transition-colors">
+                    {link.name}
                   </Link>
                 </li>
               ))}
@@ -66,11 +86,11 @@ export function Footer() {
           </div>
 
           <div className="space-y-6">
-            <h4 className="font-bold font-headline text-lg mb-6">Contact Us</h4>
+            <h4 className="font-bold font-headline text-lg mb-6">{t.footerContact}</h4>
             <div className="space-y-4">
               <div className="flex items-center gap-3 text-muted-foreground">
                 <MapPin className="w-5 h-5 text-primary" />
-                <span>Dhaka, Bangladesh</span>
+                <span>{t.footerAddress}</span>
               </div>
               <div className="flex items-center gap-3 text-muted-foreground">
                 <Phone className="w-5 h-5 text-primary" />
@@ -85,10 +105,10 @@ export function Footer() {
         </div>
 
         <div className="border-t pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
-          <p>© {currentYear} EduOrbit AI. All rights reserved.</p>
+          <p>© {currentYear} EduOrbit AI. {t.footerRights}</p>
           <div className="flex gap-8">
-            <Link href="#" className="hover:text-primary transition-colors">Terms of Service</Link>
-            <Link href="#" className="hover:text-primary transition-colors">Cookie Policy</Link>
+            <Link href="#" className="hover:text-primary transition-colors">{t.footerTerms}</Link>
+            <Link href="#" className="hover:text-primary transition-colors">{t.footerCookie}</Link>
           </div>
         </div>
       </div>

@@ -70,7 +70,21 @@ export const translations = {
     ctaTitle: "Ready to orbit your goals?",
     ctaSubtitle: "Join 500,000+ students achieving their dreams with the power of EduOrbit AI.",
     ctaJoin: "Join for Free",
-    ctaExplore: "Explore Courses"
+    ctaExplore: "Explore Courses",
+    // Footer
+    footerDesc: "Empowering the next generation of learners with AI-driven precision and personalized educational ecosystems.",
+    footerQuickLinks: "Quick Links",
+    footerResources: "Resources",
+    footerContact: "Contact Us",
+    footerAddress: "Dhaka, Bangladesh",
+    footerRights: "All rights reserved.",
+    footerTerms: "Terms of Service",
+    footerPrivacy: "Privacy Policy",
+    footerCookie: "Cookie Policy",
+    linkBlog: "Blog",
+    linkCommunity: "Community",
+    linkHelp: "Help Center",
+    linkPartners: "Partners"
   },
   bn: {
     heroTitle: "এআই-চালিত নির্ভুলতার সাথে আপনার ভবিষ্যৎ জয় করুন",
@@ -81,7 +95,7 @@ export const translations = {
     dashboard: "ড্যাশবোর্ড",
     academic: "একাডেমিক",
     admission: "ভর্তি পরীক্ষা",
-    skills: "স্কিলস",
+    skills: "দক্ষতা উন্নয়ন",
     govjobs: "সরকারি চাকরি",
     examHub: "এক্সাম হাব",
     readinessScore: "প্রস্তুতি স্কোর",
@@ -143,6 +157,20 @@ export const translations = {
     ctaTitle: "আপনার লক্ষ্য অর্জনে প্রস্তুত?",
     ctaSubtitle: "এডুঅরবিট এআই-এর শক্তির মাধ্যমে তাদের স্বপ্ন পূরণ করা ৫,০০,০০০+ শিক্ষার্থীর সাথে যোগ দিন।",
     ctaJoin: "ফ্রিতে যোগ দিন",
-    ctaExplore: "কোর্সগুলো দেখুন"
+    ctaExplore: "কোর্সগুলো দেখুন",
+    // Footer
+    footerDesc: "এআই-চালিত নির্ভুলতা এবং ব্যক্তিগতকৃত শিক্ষামূলক ইকোসিস্টেমের মাধ্যমে পরবর্তী প্রজন্মের শিক্ষার্থীদের ক্ষমতায়ন করা।",
+    footerQuickLinks: "দ্রুত লিঙ্ক",
+    footerResources: "রিসোর্স",
+    footerContact: "যোগাযোগ",
+    footerAddress: "ঢাকা, বাংলাদেশ",
+    footerRights: "সর্বস্বত্ব সংরক্ষিত।",
+    footerTerms: "পরিষেবার শর্তাবলী",
+    footerPrivacy: "গোপনীয়তা নীতি",
+    footerCookie: "কুকি নীতি",
+    linkBlog: "ব্লগ",
+    linkCommunity: "কমিউনিটি",
+    linkHelp: "সহায়তা কেন্দ্র",
+    linkPartners: "পার্টনার"
   }
 };
