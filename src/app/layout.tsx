@@ -4,6 +4,7 @@ import { AppProvider } from '@/context/app-context';
 import { Toaster as ShadcnToaster } from '@/components/ui/toaster';
 import { Toaster as HotToaster } from 'react-hot-toast';
 import { FirebaseClientProvider } from '@/firebase';
+import { VoiceCommander } from '@/components/voice/VoiceCommander';
 
 export const metadata: Metadata = {
   title: 'EduOrbit AI - Next-Gen Exam Preparation Platform',
@@ -26,6 +27,7 @@ export default function RootLayout({
         <FirebaseClientProvider>
           <AppProvider>
             {children}
+            <VoiceCommander />
             <ShadcnToaster />
             <HotToaster position="top-center" reverseOrder={false} />
           </AppProvider>
