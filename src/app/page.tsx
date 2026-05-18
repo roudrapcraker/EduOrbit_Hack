@@ -28,25 +28,37 @@ export default function Home() {
   const t = translations[language];
 
   const categories = [
-    { icon: GraduationCap, title: t.academic, desc: "Classes 1-12 | MCQ & Written", color: "bg-blue-500", href: "/academic" },
-    { icon: Search, title: t.admission, desc: "Engineering, Medical, Varsity", color: "bg-indigo-600", href: "/admission" },
-    { icon: BrainCircuit, title: "SAT & GRE", desc: "Global Exam Readiness", color: "bg-purple-600", href: "/admission" },
-    { icon: Briefcase, title: t.govJobs, desc: "BCS, Bank, Railway & More", color: "bg-teal-600", href: "/gov-jobs" },
-    { icon: Award, title: t.skills, desc: "AI, Web, Design & Language", color: "bg-orange-500", href: "/skills" },
+    { icon: GraduationCap, title: t.catAcademic, desc: t.catAcademicDesc, color: "bg-blue-500", href: "/academic" },
+    { icon: Search, title: t.catAdmission, desc: t.catAdmissionDesc, color: "bg-indigo-600", href: "/admission" },
+    { icon: BrainCircuit, title: t.catGlobal, desc: t.catGlobalDesc, color: "bg-purple-600", href: "/admission" },
+    { icon: Briefcase, title: t.catGovJobs, desc: t.catGovJobsDesc, color: "bg-teal-600", href: "/gov-jobs" },
+    { icon: Award, title: t.catSkills, desc: t.catSkillsDesc, color: "bg-orange-500", href: "/skills" },
   ];
 
   const stats = [
-    { label: "Active Students", value: "500k+", icon: Users },
-    { label: "Mock Exams", value: "10M+", icon: Rocket },
-    { label: "Success Rate", value: "94%", icon: Trophy },
-    { label: "Questions", value: "1M+", icon: Target },
+    { label: t.statStudents, value: "500k+", icon: Users },
+    { label: t.statExams, value: "10M+", icon: Rocket },
+    { label: t.statSuccess, value: "94%", icon: Trophy },
+    { label: t.statQuestions, value: "1M+", icon: Target },
+  ];
+
+  const features = [
+    { title: t.featReadiness, desc: t.featReadinessDesc, icon: Target },
+    { title: t.featMocks, desc: t.featMocksDesc, icon: Zap },
+    { title: t.featHandwriting, desc: t.featHandwritingDesc, icon: BookOpen },
   ];
 
   const steps = [
-    { title: "Select Domain", desc: "Choose your path from Academic, Admission, or Career goals.", icon: CheckCircle2 },
-    { title: "AI Setup", desc: "Configure your mode, timer, and topics for a tailored experience.", icon: Zap },
-    { title: "Practice & Submit", desc: "Solve real-time MCQs or upload handwritten written answers.", icon: BookOpen },
-    { title: "Get Insights", desc: "Receive instant AI analysis and personalized study recommendations.", icon: BrainCircuit },
+    { title: t.step1Title, desc: t.step1Desc, icon: CheckCircle2 },
+    { title: t.step2Title, desc: t.step2Desc, icon: Zap },
+    { title: t.step3Title, desc: t.step3Desc, icon: BookOpen },
+    { title: t.step4Title, desc: t.step4Desc, icon: BrainCircuit },
+  ];
+
+  const testimonials = [
+    { name: "Sadek Ahmed", role: language === 'en' ? "BCS Aspirant" : "বিসিএস পরীক্ষার্থী", quote: language === 'en' ? "The AI recommendations saved me hundreds of hours. I focused only on what mattered." : "এআই সুপারিশগুলো আমার শত শত ঘণ্টা সময় বাঁচিয়েছে। আমি শুধু গুরুত্বপূর্ণ বিষয়গুলোতে মনোযোগ দিতে পেরেছি।" },
+    { name: "Meherin Islam", role: language === 'en' ? "Medical Candidate" : "মেডিকেল পরীক্ষার্থী", quote: language === 'en' ? "Being able to upload my handwritten answers for AI feedback was a game changer for me." : "এআই ফিডব্যাকের জন্য আমার হাতে লেখা উত্তর আপলোড করতে পারাটা আমার জন্য এক বিশাল পরিবর্তন ছিল।" },
+    { name: "Tanvir Hossain", role: language === 'en' ? "Class 10 Student" : "দশম শ্রেণির শিক্ষার্থী", quote: language === 'en' ? "The adaptive practice exams helped me increase my Math score from 60 to 95 in just 2 months!" : "অ্যাডাপ্টিভ প্র্যাকটিস পরীক্ষাগুলো মাত্র ২ মাসে আমার গণিত স্কোর ৬০ থেকে ৯৫-এ উন্নীত করতে সাহায্য করেছে!" },
   ];
 
   return (
@@ -110,19 +122,15 @@ export default function Home() {
       {/* Features Grid */}
       <section className="container mx-auto px-6 py-32">
         <div className="text-center max-w-3xl mx-auto mb-20">
-          <h2 className="text-4xl md:text-5xl font-bold font-headline mb-6">AI-Driven Adaptive Learning</h2>
+          <h2 className="text-4xl md:text-5xl font-bold font-headline mb-6">{t.featuresTitle}</h2>
           <p className="text-lg text-muted-foreground">
-            Our proprietary engine analyzes your performance in real-time to create a learning path that evolves with you.
+            {t.featuresSubtitle}
           </p>
         </div>
         
         <div className="grid md:grid-cols-2 gap-16 items-center">
           <div className="space-y-12">
-            {[
-              { title: "Real-time Readiness Score", desc: "Know exactly how prepared you are for your target exam with our dynamic 0-100 score.", icon: Target },
-              { title: "Automated Mock Exams", desc: "Generate thousands of unique exam sets tailored to your weak areas automatically.", icon: Zap },
-              { title: "Handwriting Analysis", desc: "Upload photos of your scripts and let our AI grade your descriptive answers.", icon: BookOpen },
-            ].map((feature, i) => (
+            {features.map((feature, i) => (
               <motion.div 
                 key={i}
                 initial={{ opacity: 0, x: -20 }}
@@ -163,7 +171,7 @@ export default function Home() {
       {/* How it Works */}
       <section className="bg-muted/30 py-32 border-y">
         <div className="container mx-auto px-6">
-          <h2 className="text-4xl font-bold font-headline mb-20 text-center">Your Journey with EduOrbit</h2>
+          <h2 className="text-4xl font-bold font-headline mb-20 text-center">{t.journeyTitle}</h2>
           <div className="grid md:grid-cols-4 gap-8">
             {steps.map((step, i) => (
               <div key={i} className="relative group">
@@ -181,13 +189,9 @@ export default function Home() {
 
       {/* Testimonials */}
       <section className="py-32 container mx-auto px-6">
-        <h2 className="text-4xl font-bold font-headline mb-20 text-center">Voices of Success</h2>
+        <h2 className="text-4xl font-bold font-headline mb-20 text-center">{t.testimonialsTitle}</h2>
         <div className="grid md:grid-cols-3 gap-12">
-          {[
-            { name: "Sadek Ahmed", role: "BCS Aspirant", quote: "The AI recommendations saved me hundreds of hours. I focused only on what mattered." },
-            { name: "Meherin Islam", role: "Medical Candidate", quote: "Being able to upload my handwritten answers for AI feedback was a game changer for me." },
-            { name: "Tanvir Hossain", role: "Class 10 Student", quote: "The adaptive practice exams helped me increase my Math score from 60 to 95 in just 2 months!" },
-          ].map((test, i) => (
+          {testimonials.map((test, i) => (
             <motion.div 
               key={i}
               whileHover={{ y: -5 }}
@@ -218,17 +222,17 @@ export default function Home() {
           className="bg-gradient-to-br from-primary to-accent rounded-[48px] p-12 md:p-24 text-center text-white shadow-2xl relative overflow-hidden"
         >
           <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10" />
-          <h2 className="text-4xl md:text-6xl font-bold font-headline mb-8 relative z-10">Ready to orbit your goals?</h2>
-          <p className="text-xl text-white/80 mb-12 max-w-2xl mx-auto relative z-10">Join 500,000+ students achieving their dreams with the power of EduOrbit AI.</p>
+          <h2 className="text-4xl md:text-6xl font-bold font-headline mb-8 relative z-10">{t.ctaTitle}</h2>
+          <p className="text-xl text-white/80 mb-12 max-w-2xl mx-auto relative z-10">{t.ctaSubtitle}</p>
           <div className="flex flex-col sm:flex-row gap-6 justify-center relative z-10">
             <Link href="/login">
               <button className="h-16 px-12 rounded-full bg-white text-primary font-bold text-xl shadow-xl hover:bg-slate-100 transition-all transform hover:scale-105">
-                Join for Free
+                {t.ctaJoin}
               </button>
             </Link>
             <Link href="/admission">
               <button className="h-16 px-12 rounded-full bg-white/20 text-white font-bold text-xl backdrop-blur-md border border-white/30 hover:bg-white/30 transition-all transform hover:scale-105">
-                Explore Courses
+                {t.ctaExplore}
               </button>
             </Link>
           </div>
