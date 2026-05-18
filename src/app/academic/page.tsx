@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -9,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, GraduationCap, ArrowLeft, Book, CheckSquare, Square, Users, Globe } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/app-context';
+import { translations } from '@/lib/translations';
 
 const ACADEMIC_DATA: Record<string, any> = {
   "Bangla Version": {
@@ -198,7 +198,8 @@ ACADEMIC_DATA["English Version"] = ACADEMIC_DATA["Bangla Version"];
 
 export default function AcademicPage() {
   const router = useRouter();
-  const { setExamSelection } = useApp();
+  const { language, setExamSelection } = useApp();
+  const t = translations[language];
   const [step, setStep] = useState(1);
   const [selection, setSelection] = useState({
     medium: '',
@@ -299,7 +300,7 @@ export default function AcademicPage() {
       
       <main className="container mx-auto px-6 py-20 max-w-4xl">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold font-headline mb-4">Academic Portal</h1>
+          <h1 className="text-4xl font-bold font-headline mb-4">{t.academic} Portal</h1>
           <p className="text-muted-foreground text-lg">Personalized NCTB & English Medium exam preparation.</p>
         </div>
 
@@ -334,7 +335,7 @@ export default function AcademicPage() {
           {step === 2 && (
             <motion.div key="step2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6">
               <Button variant="ghost" onClick={handleBack} className="gap-2"><ArrowLeft className="w-4 h-4" /> Back</Button>
-              <h2 className="text-2xl font-bold text-center mb-8">Select Level / Class</h2>
+              <h2 className="text-2xl font-bold text-center mb-8">{t.selectLevel}</h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {getLevels().map((c) => (
                   <Card key={c} className="rounded-[20px] cursor-pointer hover:bg-primary hover:text-white transition-all border-none shadow-md" onClick={() => handleNextStep('class', c)}>
@@ -348,7 +349,7 @@ export default function AcademicPage() {
           {step === 3 && (
             <motion.div key="step3" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6">
               <Button variant="ghost" onClick={handleBack} className="gap-2"><ArrowLeft className="w-4 h-4" /> Back</Button>
-              <h2 className="text-2xl font-bold text-center mb-8">Select Your Group</h2>
+              <h2 className="text-2xl font-bold text-center mb-8">{t.selectGroup}</h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                 {ACADEMIC_DATA[selection.medium][selection.class]?.groups?.map((g: string) => (
                   <Card key={g} className="rounded-[24px] cursor-pointer hover:border-accent border-2 border-transparent transition-all shadow-lg" onClick={() => handleNextStep('group', g)}>
@@ -367,7 +368,7 @@ export default function AcademicPage() {
           {step === 4 && (
             <motion.div key="step4" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6">
               <Button variant="ghost" onClick={handleBack} className="gap-2"><ArrowLeft className="w-4 h-4" /> Back</Button>
-              <h2 className="text-2xl font-bold text-center mb-8">Select Subject</h2>
+              <h2 className="text-2xl font-bold text-center mb-8">{t.selectSubject}</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {getSubjects().map((s) => (
                   <Card key={s} className="rounded-[20px] cursor-pointer border hover:border-accent hover:shadow-xl transition-all" onClick={() => handleNextStep('subject', s)}>
@@ -400,7 +401,7 @@ export default function AcademicPage() {
                 >
                   <CardContent className="p-6 flex items-center gap-4">
                     {selection.topics.includes('Whole Book') ? <CheckSquare className="text-primary" /> : <Square className="text-muted-foreground" />}
-                    <span className="font-bold text-xl text-primary">Full NCTB Book</span>
+                    <span className="font-bold text-xl text-primary">Full Book</span>
                   </CardContent>
                 </Card>
 
@@ -423,7 +424,7 @@ export default function AcademicPage() {
                 disabled={selection.topics.length === 0} 
                 className="w-full h-14 rounded-2xl text-lg font-bold shadow-xl"
               >
-                Proceed to Exam Hub
+                Proceed to {t.examHub}
               </Button>
             </motion.div>
           )}

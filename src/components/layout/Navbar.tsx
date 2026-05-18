@@ -12,6 +12,13 @@ export function Navbar() {
   const { language, setLanguage, theme, toggleTheme, isLoggedIn, logout, role } = useApp();
   const t = translations[language];
 
+  const navLinks = [
+    { name: 'academic', path: '/academic' },
+    { name: 'admission', path: '/admission' },
+    { name: 'skills', path: '/skills' },
+    { name: 'govjobs', path: '/gov-jobs' },
+  ];
+
   return (
     <motion.nav 
       initial={{ y: -100 }}
@@ -32,13 +39,13 @@ export function Navbar() {
       </div>
 
       <div className="hidden md:flex items-center gap-8 text-sm font-medium">
-        {['academic', 'admission', 'skills', 'gov-jobs'].map((path) => (
+        {navLinks.map((link) => (
           <Link 
-            key={path} 
-            href={`/${path}`} 
+            key={link.path} 
+            href={link.path} 
             className="hover:text-primary transition-colors relative group"
           >
-            {t[path.replace('-', '') as keyof typeof t] || path}
+            {t[link.name as keyof typeof t] || link.name}
             <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full" />
           </Link>
         ))}
