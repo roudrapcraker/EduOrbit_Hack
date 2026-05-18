@@ -4,15 +4,16 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/app-context';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mic, MicOff, Zap, Command, X } from 'lucide-react';
+import { Mic, MicOff, Zap, X, Info } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export function VoiceCommander() {
   const router = useRouter();
-  const { toggleTheme, setLanguage, language, role, isLoggedIn } = useApp();
+  const { toggleTheme, setLanguage, language, role } = useApp();
   const [isListening, setIsListening] = useState(false);
   const [lastTranscript, setLastTranscript] = useState('');
   const [isCommandMode, setIsCommandMode] = useState(false);
+  const [isSupported, setIsSupported] = useState(true);
   const recognitionRef = useRef<any>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -32,6 +33,7 @@ export function VoiceCommander() {
       else if (text.includes('register') || text.includes('sign up')) router.push('/register');
       
       toast.success(`Navigating to ${text.split('to ')[1] || 'requested page'}`, { icon: '🚀' });
+      setIsCommandMode(false);
       return true;
     }
 
@@ -39,18 +41,21 @@ export function VoiceCommander() {
     if (text.includes('toggle theme') || text.includes('change theme') || text.includes('dark mode') || text.includes('light mode')) {
       toggleTheme();
       toast.success('Theme updated', { icon: '🌓' });
+      setIsCommandMode(false);
       return true;
     }
 
     if (text.includes('switch to bangla') || text.includes('bangla please')) {
       setLanguage('bn');
       toast.success('ভাষা পরিবর্তন করা হয়েছে', { icon: '🇧🇩' });
+      setIsCommandMode(false);
       return true;
     }
 
     if (text.includes('switch to english') || text.includes('english please')) {
       setLanguage('en');
       toast.success('Switched to English', { icon: '🇺🇸' });
+      setIsCommandMode(false);
       return true;
     }
 
@@ -65,6 +70,7 @@ export function VoiceCommander() {
       if (target) {
         target.click();
         toast.success(`Clicked "${targetText}"`, { icon: '🖱️' });
+        setIsCommandMode(false);
         return true;
       }
     }
@@ -86,34 +92,34 @@ export function VoiceCommander() {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     
     if (!SpeechRecognition) {
-      console.warn("Speech Recognition not supported in this browser.");
+      setIsSupported(false);
       return;
     }
 
     const recognition = new SpeechRecognition();
     recognition.continuous = true;
-    recognition.interimResults = false;
+    recognition.interimResults = true;
     recognition.lang = language === 'en' ? 'en-US' : 'bn-BD';
 
     recognition.onresult = (event: any) => {
-      const transcript = event.results[event.results.length - 1][0].transcript.trim().toLowerCase();
-      
-      // Wake Word Detection
-      if (transcript.includes('hey orbit') || transcript.includes('hey output') || transcript.includes('orbit')) {
-        setIsCommandMode(true);
-        const command = transcript.replace(/hey orbit|orbit/g, '').trim();
+      const resultsLength = event.results.length;
+      for (let i = event.resultIndex; i < resultsLength; i++) {
+        const transcript = event.results[i][0].transcript.trim().toLowerCase();
         
-        if (command) {
-          processCommand(command);
-        } else {
-          toast('Listening for command...', { icon: '🎙️', duration: 2000 });
+        // Wake Word Detection
+        if (transcript.includes('hey orbit') || transcript.includes('hey output') || transcript.includes('orbit')) {
+          if (!isCommandMode) {
+            setIsCommandMode(true);
+            toast('Orbit is listening...', { icon: '🎙️' });
+          }
+          
+          const command = transcript.replace(/hey orbit|orbit/g, '').trim();
+          if (command && i === resultsLength - 1 && event.results[i].isFinal) {
+            processCommand(command);
+          }
+        } else if (isCommandMode && event.results[i].isFinal) {
+          processCommand(transcript);
         }
-
-        // Auto-close command mode after 5 seconds
-        if (timeoutRef.current) clearTimeout(timeoutRef.current);
-        timeoutRef.current = setTimeout(() => setIsCommandMode(false), 5000);
-      } else if (isCommandMode) {
-        processCommand(transcript);
       }
     };
 
@@ -121,7 +127,20 @@ export function VoiceCommander() {
     recognition.onend = () => {
       setIsListening(false);
       // Automatically restart to keep listening for wake word
-      if (recognitionRef.current) recognitionRef.current.start();
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.start();
+        } catch (e) {
+          // ignore error if already started
+        }
+      }
+    };
+
+    recognition.onerror = (event: any) => {
+      console.error('Speech recognition error', event.error);
+      if (event.error === 'not-allowed') {
+        toast.error('Microphone access denied. Please enable it to use Orbit Voice.');
+      }
     };
 
     recognitionRef.current = recognition;
@@ -136,6 +155,27 @@ export function VoiceCommander() {
     };
   }, [language, processCommand, isCommandMode]);
 
+  // Auto-close command mode after inactivity
+  useEffect(() => {
+    if (isCommandMode) {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      timeoutRef.current = setTimeout(() => setIsCommandMode(false), 8000);
+    }
+  }, [isCommandMode, lastTranscript]);
+
+  if (!isSupported) {
+    return (
+      <div className="fixed bottom-6 left-6 z-[100] group">
+        <div className="bg-red-100 text-red-600 p-3 rounded-full shadow-lg">
+          <Info className="w-6 h-6" />
+        </div>
+        <div className="absolute left-14 top-1/2 -translate-y-1/2 bg-white p-2 rounded-lg shadow-xl text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity w-48 pointer-events-none">
+          Voice commands are not supported in this browser. Try Chrome or Edge.
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="fixed bottom-6 left-6 z-[100] flex flex-col items-start gap-3">
       <AnimatePresence>
@@ -149,7 +189,7 @@ export function VoiceCommander() {
             <Zap className="w-5 h-5 animate-pulse text-yellow-300" />
             <div className="flex flex-col">
               <span className="text-xs font-bold opacity-80 uppercase tracking-widest">Orbit Active</span>
-              <span className="text-sm font-medium">"{lastTranscript || 'Say something...'}"</span>
+              <span className="text-sm font-medium">"{lastTranscript || 'Say a command...'}"</span>
             </div>
             <button onClick={() => setIsCommandMode(false)} className="ml-2 hover:bg-white/20 p-1 rounded-full">
               <X className="w-4 h-4" />
@@ -158,29 +198,37 @@ export function VoiceCommander() {
         )}
       </AnimatePresence>
 
-      <motion.button
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.9 }}
-        className={`w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all ${
-          isCommandMode ? 'bg-primary text-white ring-4 ring-primary/30' : 'bg-white dark:bg-slate-900 text-primary'
-        }`}
-        onClick={() => setIsCommandMode(!isCommandMode)}
-      >
-        {isListening ? (
-          <div className="relative">
-            <Mic className="w-6 h-6" />
-            {isCommandMode && (
-              <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white animate-ping" />
-            )}
+      <div className="relative">
+        <motion.button
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+          className={`w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all ${
+            isCommandMode ? 'bg-primary text-white ring-4 ring-primary/30' : 'bg-white dark:bg-slate-900 text-primary'
+          }`}
+          onClick={() => setIsCommandMode(!isCommandMode)}
+        >
+          {isListening ? (
+            <div className="relative">
+              <Mic className={`w-6 h-6 ${isCommandMode ? 'animate-pulse' : ''}`} />
+              {isCommandMode && (
+                <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white animate-ping" />
+              )}
+            </div>
+          ) : (
+            <MicOff className="w-6 h-6 opacity-50" />
+          )}
+        </motion.button>
+        
+        {!isCommandMode && isSupported && (
+          <div className="absolute left-16 top-1/2 -translate-y-1/2 whitespace-nowrap bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] font-bold text-muted-foreground shadow-sm border opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+            Say "Hey Orbit"
           </div>
-        ) : (
-          <MicOff className="w-6 h-6 opacity-50" />
         )}
-      </motion.button>
+      </div>
       
       {!isCommandMode && (
-        <span className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] font-bold text-muted-foreground shadow-sm border">
-          Say "Hey Orbit"
+        <span className="text-[10px] font-bold text-muted-foreground/60 ml-2">
+          Voice Control Active
         </span>
       )}
     </div>
