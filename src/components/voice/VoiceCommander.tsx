@@ -21,7 +21,7 @@ export function VoiceCommander() {
     const text = transcript.toLowerCase();
     setLastTranscript(transcript);
 
-    // 1. Navigation Commands (Expanded)
+    // 1. Navigation Commands
     const navMatch = text.match(/(?:go to|open|take me to|navigate to|show me)\s+(.*)/);
     if (navMatch || text.includes('home') || text.includes('dashboard') || text.includes('login') || text.includes('register') || text.includes('exam hub')) {
       const destination = navMatch ? navMatch[1] : text;
@@ -132,7 +132,6 @@ export function VoiceCommander() {
       for (let i = event.resultIndex; i < resultsLength; i++) {
         const transcript = event.results[i][0].transcript.trim().toLowerCase();
         
-        // Wake Word Detection
         if (transcript.includes('hey orbit') || transcript.includes('orbit')) {
           if (!isCommandMode) {
             setIsCommandMode(true);
@@ -163,11 +162,18 @@ export function VoiceCommander() {
     };
 
     recognition.onerror = (event: any) => {
+      // Ignore 'no-speech' error as it's normal during continuous listening
+      if (event.error === 'no-speech') return;
+      
       console.error('Speech recognition error', event.error);
     };
 
     recognitionRef.current = recognition;
-    recognition.start();
+    try {
+      recognition.start();
+    } catch (e) {
+      console.error("Recognition start error:", e);
+    }
 
     return () => {
       if (recognitionRef.current) {
@@ -186,13 +192,7 @@ export function VoiceCommander() {
   }, [isCommandMode, lastTranscript]);
 
   if (!isSupported) {
-    return (
-      <div className="fixed bottom-6 left-6 z-[100] group">
-        <div className="bg-red-100 text-red-600 p-3 rounded-full shadow-lg">
-          <Info className="w-6 h-6" />
-        </div>
-      </div>
-    );
+    return null;
   }
 
   return (
