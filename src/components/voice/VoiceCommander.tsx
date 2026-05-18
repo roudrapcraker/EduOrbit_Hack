@@ -1,10 +1,11 @@
+
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/app-context';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mic, MicOff, Zap, X, Info, Navigation, MousePointer2, Settings } from 'lucide-react';
+import { Mic, MicOff, Zap, X, Navigation, MousePointer2, Settings } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export function VoiceCommander() {
@@ -21,7 +22,7 @@ export function VoiceCommander() {
     const text = transcript.toLowerCase();
     setLastTranscript(transcript);
 
-    // 1. Navigation Commands
+    // Navigation Logic
     const navMatch = text.match(/(?:go to|open|take me to|navigate to|show me)\s+(.*)/);
     if (navMatch || text.includes('home') || text.includes('dashboard') || text.includes('login') || text.includes('register') || text.includes('exam hub')) {
       const destination = navMatch ? navMatch[1] : text;
@@ -56,12 +57,11 @@ export function VoiceCommander() {
       } else {
         return false;
       }
-      
       setIsCommandMode(false);
       return true;
     }
 
-    // 2. Setting Commands
+    // Settings Commands
     if (text.includes('theme') || text.includes('dark mode') || text.includes('light mode')) {
       toggleTheme();
       toast.success('Theme updated', { icon: <Settings className="w-4 h-4" /> });
@@ -83,7 +83,7 @@ export function VoiceCommander() {
       return true;
     }
 
-    // 3. Interaction Commands ("Click [Button Text]")
+    // Interaction Commands
     if (text.includes('click')) {
       const targetText = text.replace('click', '').trim();
       const interactiveElements = Array.from(document.querySelectorAll('button, a, [role="button"]'));
@@ -99,7 +99,7 @@ export function VoiceCommander() {
       }
     }
 
-    // 4. Scroll Commands
+    // Scroll Commands
     if (text.includes('scroll down')) {
       window.scrollBy({ top: 500, behavior: 'smooth' });
       toast('Scrolling down', { icon: '⬇️' });
@@ -132,14 +132,15 @@ export function VoiceCommander() {
       for (let i = event.resultIndex; i < resultsLength; i++) {
         const transcript = event.results[i][0].transcript.trim().toLowerCase();
         
-        if (transcript.includes('hey orbit') || transcript.includes('orbit')) {
+        // Always listen for "Hey Orbit" or "Orbit" to activate
+        if (transcript.includes('orbit')) {
           if (!isCommandMode) {
             setIsCommandMode(true);
             toast('Orbit is listening...', { icon: '🎙️', duration: 3000 });
           }
           
           const command = transcript.replace(/hey orbit|orbit/g, '').trim();
-          if (command && i === resultsLength - 1 && event.results[i].isFinal) {
+          if (command && event.results[i].isFinal) {
             processCommand(command);
           }
         } else if (isCommandMode && event.results[i].isFinal) {
@@ -151,28 +152,29 @@ export function VoiceCommander() {
     recognition.onstart = () => setIsListening(true);
     recognition.onend = () => {
       setIsListening(false);
-      // Automatically restart to keep listening for wake word
+      // Automatically restart to maintain wake-word readiness
       if (recognitionRef.current) {
         try {
           recognitionRef.current.start();
         } catch (e) {
-          // ignore error if already started
+          // ignore error
         }
       }
     };
 
     recognition.onerror = (event: any) => {
-      // Ignore 'no-speech' error as it's normal during continuous listening
-      if (event.error === 'no-speech') return;
-      
+      // Ignore background noise errors
+      if (event.error === 'no-speech' || event.error === 'audio-capture') return;
       console.error('Speech recognition error', event.error);
     };
 
     recognitionRef.current = recognition;
+    
+    // Attempt auto-start (might be blocked by browser until first interaction)
     try {
       recognition.start();
     } catch (e) {
-      console.error("Recognition start error:", e);
+      console.log("Waiting for user gesture to enable Orbit Voice...");
     }
 
     return () => {
@@ -191,9 +193,7 @@ export function VoiceCommander() {
     }
   }, [isCommandMode, lastTranscript]);
 
-  if (!isSupported) {
-    return null;
-  }
+  if (!isSupported) return null;
 
   return (
     <div className="fixed bottom-6 left-6 z-[100] flex flex-col items-start gap-3">
@@ -224,7 +224,13 @@ export function VoiceCommander() {
           className={`w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all ${
             isCommandMode ? 'bg-primary text-white ring-4 ring-primary/30' : 'bg-white dark:bg-slate-900 text-primary'
           }`}
-          onClick={() => setIsCommandMode(!isCommandMode)}
+          onClick={() => {
+            // Manual toggle also starts the service if it was blocked
+            if (!isListening) {
+              try { recognitionRef.current.start(); } catch(e) {}
+            }
+            setIsCommandMode(!isCommandMode);
+          }}
         >
           {isListening ? (
             <div className="relative">
@@ -240,7 +246,7 @@ export function VoiceCommander() {
         
         {!isCommandMode && (
           <div className="absolute left-16 top-1/2 -translate-y-1/2 whitespace-nowrap bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] font-bold text-muted-foreground shadow-sm border opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-            Say "Hey Orbit"
+            Just say "Hey Orbit"
           </div>
         )}
       </div>
