@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/app-context';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mic, MicOff, Zap, X, Info } from 'lucide-react';
+import { Mic, MicOff, Zap, X, Info, Navigation, MousePointer2, Settings } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export function VoiceCommander() {
@@ -21,38 +21,62 @@ export function VoiceCommander() {
     const text = transcript.toLowerCase();
     setLastTranscript(transcript);
 
-    // 1. Navigation Commands
-    if (text.includes('go to') || text.includes('open')) {
-      if (text.includes('academic')) router.push('/academic');
-      else if (text.includes('admission')) router.push('/admission');
-      else if (text.includes('skills')) router.push('/skills');
-      else if (text.includes('government') || text.includes('gov job')) router.push('/gov-jobs');
-      else if (text.includes('home')) router.push('/');
-      else if (text.includes('dashboard')) router.push(`/dashboard/${role}`);
-      else if (text.includes('login')) router.push('/login');
-      else if (text.includes('register') || text.includes('sign up')) router.push('/register');
+    // 1. Navigation Commands (Expanded)
+    const navMatch = text.match(/(?:go to|open|take me to|navigate to|show me)\s+(.*)/);
+    if (navMatch || text.includes('home') || text.includes('dashboard') || text.includes('login') || text.includes('register') || text.includes('exam hub')) {
+      const destination = navMatch ? navMatch[1] : text;
       
-      toast.success(`Navigating to ${text.split('to ')[1] || 'requested page'}`, { icon: '🚀' });
+      if (destination.includes('academic')) {
+        router.push('/academic');
+        toast.success('Navigating to Academic Portal', { icon: <Navigation className="w-4 h-4" /> });
+      } else if (destination.includes('admission')) {
+        router.push('/admission');
+        toast.success('Navigating to Admissions', { icon: <Navigation className="w-4 h-4" /> });
+      } else if (destination.includes('skills')) {
+        router.push('/skills');
+        toast.success('Navigating to Skills Development', { icon: <Navigation className="w-4 h-4" /> });
+      } else if (destination.includes('government') || destination.includes('gov job') || destination.includes('job')) {
+        router.push('/gov-jobs');
+        toast.success('Navigating to Government Jobs', { icon: <Navigation className="w-4 h-4" /> });
+      } else if (destination.includes('exam hub') || destination.includes('exam')) {
+        router.push('/exam-hub');
+        toast.success('Launching Exam Hub', { icon: <Navigation className="w-4 h-4" /> });
+      } else if (destination.includes('home')) {
+        router.push('/');
+        toast.success('Back to Home', { icon: <Navigation className="w-4 h-4" /> });
+      } else if (destination.includes('dashboard')) {
+        router.push(`/dashboard/${role}`);
+        toast.success('Opening your Dashboard', { icon: <Navigation className="w-4 h-4" /> });
+      } else if (destination.includes('login')) {
+        router.push('/login');
+        toast.success('Opening Login', { icon: <Navigation className="w-4 h-4" /> });
+      } else if (destination.includes('register') || destination.includes('sign up')) {
+        router.push('/register');
+        toast.success('Opening Registration', { icon: <Navigation className="w-4 h-4" /> });
+      } else {
+        return false;
+      }
+      
       setIsCommandMode(false);
       return true;
     }
 
     // 2. Setting Commands
-    if (text.includes('toggle theme') || text.includes('change theme') || text.includes('dark mode') || text.includes('light mode')) {
+    if (text.includes('theme') || text.includes('dark mode') || text.includes('light mode')) {
       toggleTheme();
-      toast.success('Theme updated', { icon: '🌓' });
+      toast.success('Theme updated', { icon: <Settings className="w-4 h-4" /> });
       setIsCommandMode(false);
       return true;
     }
 
-    if (text.includes('switch to bangla') || text.includes('bangla please')) {
+    if (text.includes('bangla') || text.includes('bangla please')) {
       setLanguage('bn');
       toast.success('ভাষা পরিবর্তন করা হয়েছে', { icon: '🇧🇩' });
       setIsCommandMode(false);
       return true;
     }
 
-    if (text.includes('switch to english') || text.includes('english please')) {
+    if (text.includes('english') || text.includes('english please')) {
       setLanguage('en');
       toast.success('Switched to English', { icon: '🇺🇸' });
       setIsCommandMode(false);
@@ -62,14 +86,14 @@ export function VoiceCommander() {
     // 3. Interaction Commands ("Click [Button Text]")
     if (text.includes('click')) {
       const targetText = text.replace('click', '').trim();
-      const buttons = Array.from(document.querySelectorAll('button, a'));
-      const target = buttons.find(el => 
+      const interactiveElements = Array.from(document.querySelectorAll('button, a, [role="button"]'));
+      const target = interactiveElements.find(el => 
         el.textContent?.toLowerCase().includes(targetText)
       ) as HTMLElement;
 
       if (target) {
         target.click();
-        toast.success(`Clicked "${targetText}"`, { icon: '🖱️' });
+        toast.success(`Clicked "${targetText}"`, { icon: <MousePointer2 className="w-4 h-4" /> });
         setIsCommandMode(false);
         return true;
       }
@@ -78,10 +102,12 @@ export function VoiceCommander() {
     // 4. Scroll Commands
     if (text.includes('scroll down')) {
       window.scrollBy({ top: 500, behavior: 'smooth' });
+      toast('Scrolling down', { icon: '⬇️' });
       return true;
     }
     if (text.includes('scroll up')) {
       window.scrollBy({ top: -500, behavior: 'smooth' });
+      toast('Scrolling up', { icon: '⬆️' });
       return true;
     }
 
@@ -107,10 +133,10 @@ export function VoiceCommander() {
         const transcript = event.results[i][0].transcript.trim().toLowerCase();
         
         // Wake Word Detection
-        if (transcript.includes('hey orbit') || transcript.includes('hey output') || transcript.includes('orbit')) {
+        if (transcript.includes('hey orbit') || transcript.includes('orbit')) {
           if (!isCommandMode) {
             setIsCommandMode(true);
-            toast('Orbit is listening...', { icon: '🎙️' });
+            toast('Orbit is listening...', { icon: '🎙️', duration: 3000 });
           }
           
           const command = transcript.replace(/hey orbit|orbit/g, '').trim();
@@ -138,9 +164,6 @@ export function VoiceCommander() {
 
     recognition.onerror = (event: any) => {
       console.error('Speech recognition error', event.error);
-      if (event.error === 'not-allowed') {
-        toast.error('Microphone access denied. Please enable it to use Orbit Voice.');
-      }
     };
 
     recognitionRef.current = recognition;
@@ -155,7 +178,6 @@ export function VoiceCommander() {
     };
   }, [language, processCommand, isCommandMode]);
 
-  // Auto-close command mode after inactivity
   useEffect(() => {
     if (isCommandMode) {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
@@ -168,9 +190,6 @@ export function VoiceCommander() {
       <div className="fixed bottom-6 left-6 z-[100] group">
         <div className="bg-red-100 text-red-600 p-3 rounded-full shadow-lg">
           <Info className="w-6 h-6" />
-        </div>
-        <div className="absolute left-14 top-1/2 -translate-y-1/2 bg-white p-2 rounded-lg shadow-xl text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity w-48 pointer-events-none">
-          Voice commands are not supported in this browser. Try Chrome or Edge.
         </div>
       </div>
     );
@@ -198,7 +217,7 @@ export function VoiceCommander() {
         )}
       </AnimatePresence>
 
-      <div className="relative">
+      <div className="relative group">
         <motion.button
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
@@ -219,18 +238,12 @@ export function VoiceCommander() {
           )}
         </motion.button>
         
-        {!isCommandMode && isSupported && (
-          <div className="absolute left-16 top-1/2 -translate-y-1/2 whitespace-nowrap bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] font-bold text-muted-foreground shadow-sm border opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+        {!isCommandMode && (
+          <div className="absolute left-16 top-1/2 -translate-y-1/2 whitespace-nowrap bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] font-bold text-muted-foreground shadow-sm border opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
             Say "Hey Orbit"
           </div>
         )}
       </div>
-      
-      {!isCommandMode && (
-        <span className="text-[10px] font-bold text-muted-foreground/60 ml-2">
-          Voice Control Active
-        </span>
-      )}
     </div>
   );
 }
