@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
@@ -18,6 +19,12 @@ export interface ExamSelection {
   topics: string[];
 }
 
+export interface ExamConfig {
+  mode: 'MCQ' | 'Written';
+  count: number;
+  timeLimit: number;
+}
+
 interface AppContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
@@ -31,6 +38,8 @@ interface AppContextType {
   logout: () => void;
   examSelection: ExamSelection | null;
   setExamSelection: (selection: ExamSelection | null) => void;
+  examConfig: ExamConfig;
+  setExamConfig: (config: Partial<ExamConfig>) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -46,9 +55,19 @@ export function AppProvider({ children }: { children: React.Node }) {
   const [theme, setTheme] = useState<Theme>('light');
   const [role, setRole] = useState<Role>('student');
   const [examSelection, setExamSelection] = useState<ExamSelection | null>(null);
+  
+  // Voice-controlled global config
+  const [examConfig, setExamConfigState] = useState<ExamConfig>({
+    mode: 'MCQ',
+    count: 10,
+    timeLimit: 15
+  });
+
+  const setExamConfig = (newConfig: Partial<ExamConfig>) => {
+    setExamConfigState(prev => ({ ...prev, ...newConfig }));
+  };
 
   useEffect(() => {
-    // Load local settings
     const savedTheme = localStorage.getItem('theme') as Theme;
     const savedLang = localStorage.getItem('language') as Language;
     if (savedTheme) {
@@ -57,7 +76,6 @@ export function AppProvider({ children }: { children: React.Node }) {
     }
     if (savedLang) setLanguage(savedLang);
 
-    // Check session expiry
     const checkSession = async () => {
       const sessionData = localStorage.getItem(USER_METADATA_KEY);
       if (sessionData) {
@@ -73,7 +91,6 @@ export function AppProvider({ children }: { children: React.Node }) {
     checkSession();
   }, [auth]);
 
-  // Update session info when user or role changes
   useEffect(() => {
     if (user && !isUserLoading) {
       const session = {
@@ -85,7 +102,6 @@ export function AppProvider({ children }: { children: React.Node }) {
     }
   }, [user, role, isUserLoading]);
 
-  // Sync role with Firestore if user exists but role is default
   useEffect(() => {
     const fetchRole = async () => {
       if (user && db) {
@@ -137,6 +153,8 @@ export function AppProvider({ children }: { children: React.Node }) {
         logout,
         examSelection,
         setExamSelection,
+        examConfig,
+        setExamConfig,
       }}
     >
       {children}
