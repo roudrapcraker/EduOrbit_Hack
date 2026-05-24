@@ -9,6 +9,7 @@ import { Slider } from '@/components/ui/slider';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useApp } from '@/context/app-context';
 import { 
@@ -23,7 +24,9 @@ import {
   Camera,
   Orbit,
   LayoutGrid,
-  Zap
+  Zap,
+  Trophy,
+  AlertCircle
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getQuestionsForSelection } from '@/lib/sample-questions';
@@ -55,13 +58,11 @@ export default function ExamHubPage() {
   }, [phase, timer]);
 
   const handleStartExam = () => {
-    // Fetch categorized questions
     let baseQuestions = [];
     if (examSelection) {
       baseQuestions = getQuestionsForSelection(examSelection.category, examSelection.subject);
     }
     
-    // Supplement with generic practice questions if bank is smaller than requested count
     const finalQuestions = [...baseQuestions];
     while (finalQuestions.length < examConfig.count) {
       finalQuestions.push({
@@ -70,7 +71,8 @@ export default function ExamHubPage() {
           ? `[Practice] Sample question for ${examSelection?.subject || 'General'} Topic #${finalQuestions.length + 1}.`
           : `[Practice] Discuss the core concepts of ${examSelection?.subject || 'General'} Topic #${finalQuestions.length + 1}.`,
         options: examConfig.mode === 'MCQ' ? ["Option A", "Option B", "Option C", "Option D"] : [],
-        correct: Math.floor(Math.random() * 4)
+        correct: Math.floor(Math.random() * 4),
+        explanation: "Consistent practice leads to mastery. Review the core concepts of this topic to improve."
       });
     }
 
@@ -101,6 +103,15 @@ export default function ExamHubPage() {
   };
 
   const answeredCount = userAnswers.filter(a => a !== null && a !== '').length;
+
+  const calculateScore = () => {
+    if (examConfig.mode !== 'MCQ') return null;
+    let score = 0;
+    questions.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+    });
+    return score;
+  };
 
   if (phase === 'config') {
     return (
@@ -154,7 +165,6 @@ export default function ExamHubPage() {
                     <span className="bg-primary text-white px-6 py-1.5 rounded-full font-bold text-lg">{examConfig.count}</span>
                   </div>
                   <Slider value={[examConfig.count]} min={5} max={50} step={5} onValueChange={(val) => setExamConfig({ count: val[0] })} />
-                  <p className="text-xs text-muted-foreground mt-3 italic">Tip: Say "Set questions to 20"</p>
                 </section>
 
                 <section>
@@ -163,7 +173,6 @@ export default function ExamHubPage() {
                     <span className="bg-accent text-white px-6 py-1.5 rounded-full font-bold text-lg">{examConfig.timeLimit}m</span>
                   </div>
                   <Slider value={[examConfig.timeLimit]} min={5} max={120} step={5} onValueChange={(val) => setExamConfig({ timeLimit: val[0] })} />
-                  <p className="text-xs text-muted-foreground mt-3 italic">Tip: Say "Set timer to 30"</p>
                 </section>
 
                 <Button onClick={handleStartExam} className="w-full h-16 rounded-[24px] text-xl font-bold shadow-2xl shadow-primary/30">
@@ -178,23 +187,122 @@ export default function ExamHubPage() {
   }
 
   if (phase === 'result') {
+    const score = calculateScore();
+    const percentage = score !== null ? Math.round((score / questions.length) * 100) : null;
+
     return (
       <div className="min-h-screen bg-background flex flex-col">
         <Navbar />
-        <main className="flex-1 flex items-center justify-center p-6">
-          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="max-w-xl w-full">
-            <Card className="rounded-[48px] shadow-2xl glass text-center p-16">
-              <div className="w-24 h-24 bg-green-100 rounded-[32px] flex items-center justify-center mx-auto mb-8">
-                <CheckCircle className="w-14 h-14 text-green-600" />
+        <main className="flex-1 container mx-auto px-6 py-12 max-w-4xl">
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="space-y-8">
+            <Card className="rounded-[40px] shadow-2xl overflow-hidden border-none glass p-12 text-center">
+              <div className={cn(
+                "w-24 h-24 rounded-[32px] flex items-center justify-center mx-auto mb-6",
+                score !== null && percentage !== null && percentage >= 70 ? "bg-green-100 text-green-600" : "bg-primary/10 text-primary"
+              )}>
+                {score !== null ? <Trophy className="w-12 h-12" /> : <CheckCircle className="w-12 h-12" />}
               </div>
-              <h2 className="text-5xl font-bold mb-4 font-headline">Exam Completed</h2>
-              <p className="text-muted-foreground mb-10 text-xl">Your answers have been securely submitted for AI evaluation.</p>
+              <h2 className="text-5xl font-bold mb-2 font-headline">Exam Completed</h2>
+              {score !== null && (
+                <div className="mb-8">
+                  <p className="text-2xl font-bold text-muted-foreground">Your Score: <span className="text-primary">{score} / {questions.length}</span></p>
+                  <div className="max-w-xs mx-auto mt-4">
+                    <Progress value={percentage!} className="h-3" />
+                  </div>
+                </div>
+              )}
+              <p className="text-muted-foreground mb-8 text-lg">Your responses have been processed. Review the detailed answers below.</p>
               
-              <div className="flex flex-col sm:flex-row gap-6">
-                <Button className="flex-1 rounded-2xl h-14 text-lg font-bold" onClick={() => setPhase('config')}>New Practice</Button>
-                <Button variant="outline" className="flex-1 rounded-2xl h-14 text-lg font-bold" onClick={() => window.location.href='/dashboard/student'}>Dashboard</Button>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Button className="rounded-2xl h-12 px-8 font-bold" onClick={() => setPhase('config')}>Start New Practice</Button>
+                <Button variant="outline" className="rounded-2xl h-12 px-8 font-bold" onClick={() => window.location.href='/dashboard/student'}>Back to Dashboard</Button>
               </div>
             </Card>
+
+            <div className="space-y-6">
+              <h3 className="text-2xl font-bold font-headline flex items-center gap-2">
+                <LayoutGrid className="text-primary w-6 h-6" /> Detailed Review
+              </h3>
+              
+              <div className="grid gap-6">
+                {questions.map((q, i) => {
+                  const isCorrect = examConfig.mode === 'MCQ' && userAnswers[i] === q.correct;
+                  const isWrong = examConfig.mode === 'MCQ' && userAnswers[i] !== null && userAnswers[i] !== q.correct;
+                  
+                  return (
+                    <Card key={i} className="rounded-[32px] border-none shadow-lg overflow-hidden glass">
+                      <CardHeader className="pb-4">
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="flex gap-4">
+                             <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center font-bold text-sm shrink-0">{i + 1}</div>
+                             <CardTitle className="text-xl font-body leading-tight">{q.q}</CardTitle>
+                          </div>
+                          {examConfig.mode === 'MCQ' && (
+                            <div className={cn(
+                              "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider",
+                              isCorrect ? "bg-green-100 text-green-700" : (userAnswers[i] === null ? "bg-muted text-muted-foreground" : "bg-red-100 text-red-700")
+                            )}>
+                              {isCorrect ? "Correct" : (userAnswers[i] === null ? "Skipped" : "Incorrect")}
+                            </div>
+                          )}
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        {examConfig.mode === 'MCQ' ? (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            {q.options.map((opt: string, idx: number) => (
+                              <div 
+                                key={idx}
+                                className={cn(
+                                  "p-4 rounded-2xl border-2 flex items-center gap-3 text-sm",
+                                  idx === q.correct ? "border-green-500 bg-green-50" : 
+                                  idx === userAnswers[i] ? "border-red-500 bg-red-50" : "border-muted opacity-60"
+                                )}
+                              >
+                                <div className={cn(
+                                  "w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-bold",
+                                  idx === q.correct ? "bg-green-500 text-white" : "bg-muted text-muted-foreground"
+                                )}>
+                                  {String.fromCharCode(65 + idx)}
+                                </div>
+                                <span className={cn("font-medium", idx === q.correct ? "text-green-700" : "")}>{opt}</span>
+                                {idx === q.correct && <Check className="w-4 h-4 text-green-600 ml-auto" />}
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="space-y-4">
+                            <div className="bg-muted/30 p-4 rounded-2xl">
+                              <p className="text-xs font-bold text-muted-foreground mb-2 uppercase">Your Answer:</p>
+                              <p className="text-sm italic">{userAnswers[i] || "No answer provided."}</p>
+                              {userImages[i] && (
+                                <div className="mt-3">
+                                  <img src={userImages[i]!} alt="Handwritten Answer" className="max-h-40 rounded-lg shadow-sm" />
+                                </div>
+                              )}
+                            </div>
+                            <div className="bg-green-50 border border-green-100 p-4 rounded-2xl">
+                              <p className="text-xs font-bold text-green-600 mb-2 uppercase">Expected Answer / Explanation:</p>
+                              <p className="text-sm text-green-800">{q.correctAnswer || "A complete explanation including key formulas and concepts will be evaluated by AI."}</p>
+                            </div>
+                          </div>
+                        )}
+                        
+                        {(q.explanation || q.topic) && (
+                          <div className="flex gap-3 bg-blue-50/50 p-4 rounded-2xl border border-blue-100">
+                            <AlertCircle className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
+                            <div>
+                              <p className="text-xs font-bold text-blue-600 mb-1 uppercase">Study Tip {q.topic ? `[${q.topic}]` : ""}</p>
+                              <p className="text-sm text-blue-900">{q.explanation || "Focus on the fundamental principles of this concept to improve your accuracy."}</p>
+                            </div>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            </div>
           </motion.div>
         </main>
       </div>
