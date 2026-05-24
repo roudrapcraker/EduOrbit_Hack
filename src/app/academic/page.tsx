@@ -149,7 +149,7 @@ const ACADEMIC_DATA: Record<string, any> = {
       "Physics": ["Measurements", "Kinematics", "Dynamics", "Electricity", "Quantum Physics", "Nuclear Physics"],
       "Chemistry": ["Atomic Structure", "Chemical Bonding", "Energetics", "Equilibrium", "Organic Chemistry", "Analytical Techniques"],
       "Biology": ["Cell Structure", "Biological Molecules", "Genetics", "Evolution", "Biotechnology", "Immunology"],
-      "Economics": ["Microeconomics", "Macroeconomics", "Inflation", "Unemployment", "International Economics"],
+      "Economics": ["Microeconomics", "Macroeconomics", "International Trade"],
       "Business": ["Business Structure", "Leadership", "Marketing", "Finance", "Strategic Management"],
       "Accounting": ["Partnership Accounts", "Company Accounts", "Cost Accounting", "Financial Analysis"],
       "Computer Science": ["Programming", "Algorithms", "Data Structures", "Databases", "Networking", "Artificial Intelligence Basics"],
@@ -210,10 +210,10 @@ export default function AcademicPage() {
   });
 
   const mediums = [
-    { name: 'Bangla Version', desc: 'NCTB Curriculum in Bangla', icon: Book },
-    { name: 'English Version', desc: 'NCTB Curriculum in English', icon: Globe },
-    { name: 'Cambridge', desc: 'Cambridge International Curriculum', icon: GraduationCap },
-    { name: 'Edexcel', desc: 'Pearson Edexcel Curriculum', icon: Users }
+    { name: 'Bangla Version', desc: language === 'en' ? 'NCTB Curriculum in Bangla' : 'এনসিটিবি কারিকুলাম (বাংলা)', icon: Book },
+    { name: 'English Version', desc: language === 'en' ? 'NCTB Curriculum in English' : 'এনসিটিবি কারিকুলাম (ইংরেজি)', icon: Globe },
+    { name: 'Cambridge', desc: language === 'en' ? 'Cambridge International' : 'ক্যামব্রিজ ইন্টারন্যাশনাল', icon: GraduationCap },
+    { name: 'Edexcel', desc: language === 'en' ? 'Pearson Edexcel' : 'পিয়ারসন এডেক্সেল', icon: Users }
   ];
   
   const getLevels = () => {
@@ -300,8 +300,8 @@ export default function AcademicPage() {
       
       <main className="container mx-auto px-6 py-20 max-w-4xl">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold font-headline mb-4">{t.academic} Portal</h1>
-          <p className="text-muted-foreground text-lg">Personalized NCTB & English Medium exam preparation.</p>
+          <h1 className="text-4xl font-bold font-headline mb-4">{t.academic} {language === 'en' ? 'Portal' : 'পোর্টাল'}</h1>
+          <p className="text-muted-foreground text-lg">{language === 'en' ? 'Personalized NCTB & English Medium exam preparation.' : 'ব্যক্তিগতকৃত এনসিটিবি ও ইংলিশ মিডিয়াম পরীক্ষার প্রস্তুতি।'}</p>
         </div>
 
         <div className="flex justify-between items-center mb-12 max-w-md mx-auto">
@@ -334,7 +334,7 @@ export default function AcademicPage() {
 
           {step === 2 && (
             <motion.div key="step2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6">
-              <Button variant="ghost" onClick={handleBack} className="gap-2"><ArrowLeft className="w-4 h-4" /> Back</Button>
+              <Button variant="ghost" onClick={handleBack} className="gap-2"><ArrowLeft className="w-4 h-4" /> {t.back}</Button>
               <h2 className="text-2xl font-bold text-center mb-8">{t.selectLevel}</h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {getLevels().map((c) => (
@@ -348,7 +348,7 @@ export default function AcademicPage() {
 
           {step === 3 && (
             <motion.div key="step3" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6">
-              <Button variant="ghost" onClick={handleBack} className="gap-2"><ArrowLeft className="w-4 h-4" /> Back</Button>
+              <Button variant="ghost" onClick={handleBack} className="gap-2"><ArrowLeft className="w-4 h-4" /> {t.back}</Button>
               <h2 className="text-2xl font-bold text-center mb-8">{t.selectGroup}</h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                 {ACADEMIC_DATA[selection.medium][selection.class]?.groups?.map((g: string) => (
@@ -367,7 +367,7 @@ export default function AcademicPage() {
 
           {step === 4 && (
             <motion.div key="step4" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6">
-              <Button variant="ghost" onClick={handleBack} className="gap-2"><ArrowLeft className="w-4 h-4" /> Back</Button>
+              <Button variant="ghost" onClick={handleBack} className="gap-2"><ArrowLeft className="w-4 h-4" /> {t.back}</Button>
               <h2 className="text-2xl font-bold text-center mb-8">{t.selectSubject}</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {getSubjects().map((s) => (
@@ -390,8 +390,8 @@ export default function AcademicPage() {
           {step === 5 && (
             <motion.div key="step5" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8">
               <div className="flex items-center justify-between">
-                <Button variant="ghost" onClick={handleBack} className="gap-2"><ArrowLeft className="w-4 h-4" /> Back</Button>
-                <div className="text-sm font-bold bg-primary/10 text-primary px-4 py-1.5 rounded-full">{selection.subject} Chapters</div>
+                <Button variant="ghost" onClick={handleBack} className="gap-2"><ArrowLeft className="w-4 h-4" /> {t.back}</Button>
+                <div className="text-sm font-bold bg-primary/10 text-primary px-4 py-1.5 rounded-full">{selection.subject} {language === 'en' ? 'Chapters' : 'অধ্যায়সমূহ'}</div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -401,7 +401,7 @@ export default function AcademicPage() {
                 >
                   <CardContent className="p-6 flex items-center gap-4">
                     {selection.topics.includes('Whole Book') ? <CheckSquare className="text-primary" /> : <Square className="text-muted-foreground" />}
-                    <span className="font-bold text-xl text-primary">Full Book</span>
+                    <span className="font-bold text-xl text-primary">{t.fullBook}</span>
                   </CardContent>
                 </Card>
 
@@ -424,7 +424,7 @@ export default function AcademicPage() {
                 disabled={selection.topics.length === 0} 
                 className="w-full h-14 rounded-2xl text-lg font-bold shadow-xl"
               >
-                Proceed to {t.examHub}
+                {t.proceed}
               </Button>
             </motion.div>
           )}
