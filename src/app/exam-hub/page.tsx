@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -56,11 +55,13 @@ export default function ExamHubPage() {
   }, [phase, timer]);
 
   const handleStartExam = () => {
+    // Fetch categorized questions
     let baseQuestions = [];
     if (examSelection) {
       baseQuestions = getQuestionsForSelection(examSelection.category, examSelection.subject);
     }
     
+    // Supplement with generic practice questions if bank is smaller than requested count
     const finalQuestions = [...baseQuestions];
     while (finalQuestions.length < examConfig.count) {
       finalQuestions.push({
