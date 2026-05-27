@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -26,7 +25,7 @@ export function VoiceCommander() {
     const questionMatch = text.match(/(\d+)\s*(?:questions|question|mcq|mcqs)/);
     if (questionMatch) {
       const count = parseInt(questionMatch[1]);
-      if (count >= 5 && count <= 50) {
+      if (count >= 1 && count <= 100) {
         setExamConfig({ count });
         toast.success(language === 'en' ? `Questions set to ${count}` : `প্রশ্ন সংখ্যা ${count} সেট করা হয়েছে`, { icon: <Target className="w-4 h-4" /> });
         setIsCommandMode(false);
@@ -37,7 +36,7 @@ export function VoiceCommander() {
     const timerMatch = text.match(/(?:timer|time)\s*(?:to|at)?\s*(\d+)/);
     if (timerMatch) {
       const mins = parseInt(timerMatch[1]);
-      if (mins >= 1 && mins <= 120) {
+      if (mins >= 1 && mins <= 180) {
         setExamConfig({ timeLimit: mins });
         toast.success(language === 'en' ? `Timer set to ${mins} minutes` : `টাইমার ${mins} মিনিট সেট করা হয়েছে`, { icon: <Clock className="w-4 h-4" /> });
         setIsCommandMode(false);

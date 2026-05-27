@@ -55,7 +55,7 @@ export default function ExamHubPage() {
   const handleStartExam = () => {
     let baseQuestions = [];
     if (examSelection) {
-      // Pass more context to filtered search
+      // Pass selection context to get pre-defined questions
       baseQuestions = getQuestionsForSelection(
         examSelection.category, 
         examSelection.subject, 
@@ -64,22 +64,24 @@ export default function ExamHubPage() {
       );
     }
     
-    const finalQuestions = [...baseQuestions];
+    let finalQuestions = [...baseQuestions];
     
-    while (finalQuestions.length < examConfig.count && finalQuestions.length < 50) {
+    // If user requested more questions than we have, generate specific AI practice ones
+    while (finalQuestions.length < examConfig.count && finalQuestions.length < 100) {
       const idx = finalQuestions.length + 1;
-      const subj = examSelection?.subject || 'General';
+      const subj = examSelection?.subject || 'General Studies';
+      const topic = examSelection?.topics?.[0] || 'Core Concepts';
       
       finalQuestions.push({
         id: `ai-${finalQuestions.length}`,
         q: examConfig.mode === 'MCQ' 
-          ? `[AI Practice] Which of the following is a fundamental principle of ${subj} as discussed in lesson #${idx}?`
-          : `[AI Practice] Elaborate on the historical development and current practical applications of ${subj} in the context of advanced studies.`,
-        options: examConfig.mode === 'MCQ' ? ["The First Principle", "The Second Principle", "Both A and B", "None of the above"] : [],
+          ? `[AI Practice] Which of the following is a key component of ${subj} as discussed in the section on "${topic}"?`
+          : `[AI Practice] Explain the significance of ${subj} with respect to the core themes in "${topic}" and provide real-world examples.`,
+        options: examConfig.mode === 'MCQ' ? ["Standard Approach", "Alternative Theory", "Empirical Evidence", "Integrated Model"] : [],
         correct: 0,
-        correctAnswer: `A comprehensive answer for ${subj} would include a detailed analysis of theoretical frameworks, practical implementations, and future implications.`,
-        explanation: `EduOrbit AI Suggestion: Focus on the core definitions for ${subj} to master this topic.`,
-        topic: subj
+        correctAnswer: `A proper response for ${subj} involves analyzing ${topic} through multiple frameworks.`,
+        explanation: `EduOrbit AI Tip: Re-read the chapter on ${topic} to master these specific details.`,
+        topic: topic
       });
     }
 
@@ -171,7 +173,7 @@ export default function ExamHubPage() {
                     <Label className="text-xl font-bold">{language === 'en' ? 'Number of Questions' : 'প্রশ্নের সংখ্যা'}</Label>
                     <span className="bg-primary text-white px-6 py-1.5 rounded-full font-bold text-lg">{examConfig.count}</span>
                   </div>
-                  <Slider value={[examConfig.count]} min={5} max={50} step={5} onValueChange={(val) => setExamConfig({ count: val[0] })} />
+                  <Slider value={[examConfig.count]} min={5} max={100} step={5} onValueChange={(val) => setExamConfig({ count: val[0] })} />
                 </section>
 
                 <section>
@@ -179,7 +181,7 @@ export default function ExamHubPage() {
                     <Label className="text-xl font-bold">{language === 'en' ? 'Time Limit (Minutes)' : 'সময় সীমা (মিনিট)'}</Label>
                     <span className="bg-accent text-white px-6 py-1.5 rounded-full font-bold text-lg">{examConfig.timeLimit}m</span>
                   </div>
-                  <Slider value={[examConfig.timeLimit]} min={5} max={120} step={5} onValueChange={(val) => setExamConfig({ timeLimit: val[0] })} />
+                  <Slider value={[examConfig.timeLimit]} min={5} max={180} step={5} onValueChange={(val) => setExamConfig({ timeLimit: val[0] })} />
                 </section>
 
                 <Button onClick={handleStartExam} className="w-full h-16 rounded-[24px] text-xl font-bold shadow-2xl shadow-primary/30">
@@ -318,6 +320,12 @@ export default function ExamHubPage() {
                             </div>
                           </div>
                         )}
+                        {q.explanation && (
+                          <div className="p-4 bg-primary/5 rounded-2xl border border-primary/10 mt-2">
+                             <p className="text-xs font-bold text-primary mb-1 uppercase tracking-wider">{language === 'en' ? 'AI Insight' : 'এআই ইনসাইট'}:</p>
+                             <p className="text-sm text-muted-foreground">{q.explanation}</p>
+                          </div>
+                        )}
                       </CardContent>
                     </Card>
                   );
@@ -395,7 +403,7 @@ export default function ExamHubPage() {
                         placeholder={language === 'en' ? "Type your answer here..." : "আপনার উত্তর এখানে লিখুন..."}
                         className="min-h-[250px] rounded-[32px] p-8 text-xl border-2 glass shadow-inner"
                         value={userAnswers[currentQuestion] as string || ''}
-                        onChange={(e) => {
+                        onChange={(e: any) => {
                           const newAns = [...userAnswers];
                           newAns[currentQuestion] = e.target.value;
                           setUserAnswers(newAns);
