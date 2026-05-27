@@ -6,7 +6,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Slider } from '@/components/ui/slider';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useApp } from '@/context/app-context';
 import { 
@@ -23,7 +22,8 @@ import {
   LayoutGrid,
   Zap,
   Trophy,
-  AlertCircle
+  CheckCircle2,
+  XCircle
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getQuestionsForSelection } from '@/lib/sample-questions';
@@ -134,7 +134,7 @@ export default function ExamHubPage() {
               <div>
                 <h1 className="text-4xl font-bold font-headline">{language === 'en' ? 'Session Configuration' : 'সেশন কনফিগারেশন'}</h1>
                 <p className="text-muted-foreground text-lg">
-                  {examSelection ? `${examSelection.class || ''} > ${examSelection.subject} > ${examSelection.topics?.[0] || 'Whole Book'}` : 'Voice-enabled practice setup'}
+                  {examSelection ? `${examSelection.class || ''} > ${examSelection.subject} > ${examSelection.topics?.[0] || 'Whole Book'}` : 'Custom practice setup'}
                 </p>
               </div>
             </div>
@@ -215,8 +215,12 @@ export default function ExamHubPage() {
               {score !== null && (
                 <div className="mb-8 space-y-4">
                   <div className="flex justify-center gap-8 text-xl font-bold">
-                    <div className="text-green-600">{language === 'en' ? 'Correct' : 'সঠিক'}: {score}</div>
-                    <div className="text-red-500">{language === 'en' ? 'Wrong' : 'ভুল'}: {wrongAnswers}</div>
+                    <div className="text-green-600 flex items-center gap-2">
+                      <CheckCircle2 className="w-5 h-5" /> {language === 'en' ? 'Correct' : 'সঠিক'}: {score}
+                    </div>
+                    <div className="text-red-500 flex items-center gap-2">
+                      <XCircle className="w-5 h-5" /> {language === 'en' ? 'Wrong' : 'ভুল'}: {wrongAnswers}
+                    </div>
                   </div>
                   <p className="text-2xl font-bold text-muted-foreground">{language === 'en' ? 'Overall Score' : 'মোট স্কোর'}: <span className="text-primary">{score} / {questions.length}</span></p>
                   <div className="max-w-xs mx-auto">
@@ -270,11 +274,14 @@ export default function ExamHubPage() {
                         {examConfig.mode === 'MCQ' ? (
                           <div className="grid grid-cols-1 gap-3">
                             {showOnlyAnswers ? (
-                              <div className="p-4 rounded-2xl border-2 border-green-500 bg-green-50 flex items-center gap-3">
-                                <Check className="w-5 h-5 text-green-600" />
-                                <span className="font-bold text-green-700">
-                                  {language === 'en' ? 'Correct Answer' : 'সঠিক উত্তর'}: {q.options[q.correct]}
-                                </span>
+                              <div className="p-4 rounded-2xl border-2 border-green-500 bg-green-50 flex items-center justify-between gap-3">
+                                <div className="flex items-center gap-3">
+                                  <Check className="w-5 h-5 text-green-600" />
+                                  <span className="font-bold text-green-700">
+                                    {language === 'en' ? 'Correct Answer' : 'সঠিক উত্তর'}: {q.options[q.correct]}
+                                  </span>
+                                </div>
+                                <Check className="w-6 h-6 text-green-600" />
                               </div>
                             ) : (
                               q.options.map((opt: string, idx: number) => {
@@ -300,8 +307,8 @@ export default function ExamHubPage() {
                                     </div>
                                     
                                     <div className="flex items-center gap-2">
-                                      {isCorrectOpt && <Check className="w-5 h-5 text-green-600" />}
-                                      {isSelected && !isCorrectOpt && <X className="w-5 h-5 text-red-500" />}
+                                      {isCorrectOpt && <CheckCircle2 className="w-6 h-6 text-green-600" />}
+                                      {isSelected && !isCorrectOpt && <XCircle className="w-6 h-6 text-red-500" />}
                                     </div>
                                   </div>
                                 );

@@ -13,7 +13,7 @@ import { translations } from '@/lib/translations';
 const ACADEMIC_DATA: Record<string, any> = {
   "Bangla Version": {
     "Class 1": {
-      "Amar Bangla Boi": ["বর্ণ পরিচয়", "শব্দ গঠন", "ছোট গল্প", "ছড়া", "প্রাণী পরিচিতি", "পরিবার", "প্রকৃতি", "দেশপ্রেম"],
+      "Amar Bangla Boi": ["বর্ণ পরিচয়", "শব্দ গঠন", "ছোট গল্প", "ছড়া", "প্রাণী পরিচিতি", "পরিবার", "প্রকৃতি", "দেশপ্রেম"],
       "English for Today": ["Alphabet", "Greetings", "My Family", "Numbers", "Fruits", "Animals", "School", "Seasons"],
       "Mathematics": ["Counting Numbers", "Addition", "Subtraction", "Shapes", "Measurement", "Time", "Money"]
     },
