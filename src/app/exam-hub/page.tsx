@@ -55,7 +55,6 @@ export default function ExamHubPage() {
   const handleStartExam = () => {
     let baseQuestions = [];
     if (examSelection) {
-      // Pass selection context to get pre-defined questions
       baseQuestions = getQuestionsForSelection(
         examSelection.category, 
         examSelection.subject, 
@@ -66,21 +65,20 @@ export default function ExamHubPage() {
     
     let finalQuestions = [...baseQuestions];
     
-    // If user requested more questions than we have, generate specific AI practice ones
+    // Fallback generator if user wants more than library has
     while (finalQuestions.length < examConfig.count && finalQuestions.length < 100) {
-      const idx = finalQuestions.length + 1;
-      const subj = examSelection?.subject || 'General Studies';
+      const subj = examSelection?.subject || 'General Topic';
       const topic = examSelection?.topics?.[0] || 'Core Concepts';
       
       finalQuestions.push({
         id: `ai-${finalQuestions.length}`,
         q: examConfig.mode === 'MCQ' 
-          ? `[AI Practice] Which of the following is a key component of ${subj} as discussed in the section on "${topic}"?`
-          : `[AI Practice] Explain the significance of ${subj} with respect to the core themes in "${topic}" and provide real-world examples.`,
+          ? `[AI Practice] Which of the following is a fundamental principle of ${subj} as discussed in "${topic}"?`
+          : `[AI Practice] Discuss the core concepts of ${subj} with respect to the section on "${topic}".`,
         options: examConfig.mode === 'MCQ' ? ["Standard Approach", "Alternative Theory", "Empirical Evidence", "Integrated Model"] : [],
         correct: 0,
-        correctAnswer: `A proper response for ${subj} involves analyzing ${topic} through multiple frameworks.`,
-        explanation: `EduOrbit AI Tip: Re-read the chapter on ${topic} to master these specific details.`,
+        correctAnswer: `A comprehensive answer for ${subj} requires detailed analysis of ${topic}.`,
+        explanation: `EduOrbit Tip: Review the specific sub-topics in ${topic} to master this area.`,
         topic: topic
       });
     }
@@ -144,7 +142,7 @@ export default function ExamHubPage() {
             <Card className="rounded-[40px] border-none shadow-2xl glass overflow-hidden">
               <CardContent className="p-10 space-y-10">
                 <section>
-                  <Label className="text-xl font-bold mb-6 block">{language === 'en' ? 'Assessment Type' : 'মূল্যায়নের ধরন'}</Label>
+                  <label className="text-xl font-bold mb-6 block">{language === 'en' ? 'Assessment Type' : 'মূল্যায়নের ধরন'}</label>
                   <div className="grid grid-cols-2 gap-6">
                     <motion.div whileHover={{ scale: 1.02 }} 
                       onClick={() => setExamConfig({ mode: 'MCQ' })}
@@ -170,18 +168,18 @@ export default function ExamHubPage() {
 
                 <section>
                   <div className="flex justify-between items-center mb-6">
-                    <Label className="text-xl font-bold">{language === 'en' ? 'Number of Questions' : 'প্রশ্নের সংখ্যা'}</Label>
+                    <label className="text-xl font-bold">{language === 'en' ? 'Number of Questions' : 'প্রশ্নের সংখ্যা'}</label>
                     <span className="bg-primary text-white px-6 py-1.5 rounded-full font-bold text-lg">{examConfig.count}</span>
                   </div>
-                  <Slider value={[examConfig.count]} min={5} max={100} step={5} onValueChange={(val) => setExamConfig({ count: val[0] })} />
+                  <Slider value={[examConfig.count]} min={1} max={100} step={1} onValueChange={(val) => setExamConfig({ count: val[0] })} />
                 </section>
 
                 <section>
                   <div className="flex justify-between items-center mb-6">
-                    <Label className="text-xl font-bold">{language === 'en' ? 'Time Limit (Minutes)' : 'সময় সীমা (মিনিট)'}</Label>
+                    <label className="text-xl font-bold">{language === 'en' ? 'Time Limit (Minutes)' : 'সময় সীমা (মিনিট)'}</label>
                     <span className="bg-accent text-white px-6 py-1.5 rounded-full font-bold text-lg">{examConfig.timeLimit}m</span>
                   </div>
-                  <Slider value={[examConfig.timeLimit]} min={5} max={180} step={5} onValueChange={(val) => setExamConfig({ timeLimit: val[0] })} />
+                  <Slider value={[examConfig.timeLimit]} min={1} max={180} step={1} onValueChange={(val) => setExamConfig({ timeLimit: val[0] })} />
                 </section>
 
                 <Button onClick={handleStartExam} className="w-full h-16 rounded-[24px] text-xl font-bold shadow-2xl shadow-primary/30">
@@ -286,20 +284,22 @@ export default function ExamHubPage() {
                                   <div 
                                     key={idx}
                                     className={cn(
-                                      "p-4 rounded-2xl border-2 flex items-center gap-3 text-sm transition-all",
+                                      "p-4 rounded-2xl border-2 flex items-center justify-between text-sm transition-all",
                                       isCorrectOpt ? "border-green-500 bg-green-50" : 
                                       (isSelected && !isCorrectOpt) ? "border-red-500 bg-red-50" : "border-muted opacity-80"
                                     )}
                                   >
-                                    <div className={cn(
-                                      "w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-bold",
-                                      isCorrectOpt ? "bg-green-500 text-white" : "bg-muted text-muted-foreground"
-                                    )}>
-                                      {String.fromCharCode(65 + idx)}
+                                    <div className="flex items-center gap-3">
+                                      <div className={cn(
+                                        "w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-bold",
+                                        isCorrectOpt ? "bg-green-500 text-white" : "bg-muted text-muted-foreground"
+                                      )}>
+                                        {String.fromCharCode(65 + idx)}
+                                      </div>
+                                      <span className={cn("font-medium", isCorrectOpt ? "text-green-700 font-bold" : "")}>{opt}</span>
                                     </div>
-                                    <span className={cn("font-medium", isCorrectOpt ? "text-green-700 font-bold" : "")}>{opt}</span>
                                     
-                                    <div className="ml-auto">
+                                    <div className="flex items-center gap-2">
                                       {isCorrectOpt && <Check className="w-5 h-5 text-green-600" />}
                                       {isSelected && !isCorrectOpt && <X className="w-5 h-5 text-red-500" />}
                                     </div>
@@ -399,9 +399,9 @@ export default function ExamHubPage() {
                     </div>
                   ) : (
                     <div className="space-y-8">
-                      <Textarea 
+                      <textarea 
                         placeholder={language === 'en' ? "Type your answer here..." : "আপনার উত্তর এখানে লিখুন..."}
-                        className="min-h-[250px] rounded-[32px] p-8 text-xl border-2 glass shadow-inner"
+                        className="flex min-h-[250px] w-full rounded-[32px] p-8 text-xl border-2 glass shadow-inner ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                         value={userAnswers[currentQuestion] as string || ''}
                         onChange={(e: any) => {
                           const newAns = [...userAnswers];
@@ -475,12 +475,4 @@ export default function ExamHubPage() {
       </main>
     </div>
   );
-}
-
-function Label({ children, className, ...props }: any) {
-  return <label className={cn("text-sm font-medium leading-none", className)} {...props}>{children}</label>;
-}
-
-function Textarea({ className, ...props }: any) {
-  return <textarea className={cn("flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50", className)} {...props} />;
 }
