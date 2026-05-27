@@ -1,0 +1,146 @@
+[
+    {
+      "class": "1",
+      "subject": "Amar Bangla Boi",
+      "chapter": "বর্ণ পরিচয়",
+      "exam_type": "mcq",
+      "questions": [
+        {
+          "question": "বাংলা ভাষায় মোট কয়টি বর্ণ আছে?",
+          "options": ["৫০টি", "৫১টি", "৫২টি", "৫৩টি"],
+          "answer": "৫০টি"
+        },
+        {
+          "question": "নিচের কোনটি স্বরবর্ণ?",
+          "options": ["ক", "খ", "আ", "গ"],
+          "answer": "আ"
+        }
+      ]
+    },
+    {
+      "class": "1",
+      "subject": "Amar Bangla Boi",
+      "chapter": "শব্দ গঠন",
+      "exam_type": "mcq",
+      "questions": [
+        {
+          "question": "'ফুল' শব্দটি কয়টি বর্ণ দিয়ে গঠিত?",
+          "options": ["২টি", "৩টি", "৪টি", "৫টি"],
+          "answer": "৩টি"
+        },
+        {
+          "question": "বর্ণ মিলে কী হয়?",
+          "options": ["ছন্দ", "শব্দ", "ছড়া", "গল্প"],
+          "answer": "শব্দ"
+        }
+      ]
+    },
+    {
+      "class": "1",
+      "subject": "Amar Bangla Boi",
+      "chapter": "ছোট গল্প",
+      "exam_type": "mcq",
+      "questions": [
+        {
+          "question": "গল্পের প্রধান অংশ কী?",
+          "options": ["ছবি", "চরিত্র", "রং", "সংখ্যা"],
+          "answer": "চরিত্র"
+        },
+        {
+          "question": "গল্প পড়লে কী হয়?",
+          "options": ["ভালো লাগে", "খারাপ লাগে", "রাগ হয়", "ভয় পাই"],
+          "answer": "ভালো লাগে"
+        }
+      ]
+    },
+    {
+      "class": "1",
+      "subject": "Amar Bangla Boi",
+      "chapter": "ছড়া",
+      "exam_type": "mcq",
+      "questions": [
+        {
+          "question": "ছড়ার বিশেষ বৈশিষ্ট্য কী?",
+          "options": ["ছন্দ", "ছবি", "রং", "সংখ্যা"],
+          "answer": "ছন্দ"
+        },
+        {
+          "question": "ছড়া কেমন করে পড়তে হয়?",
+          "options": ["তাড়াতাড়ি", "ছন্দ মিলিয়ে", "ধীরে", "চুপচাপ"],
+          "answer": "ছন্দ মিলিয়ে"
+        }
+      ]
+    },
+    {
+      "class": "1",
+      "subject": "Amar Bangla Boi",
+      "chapter": "প্রাণী পরিচিতি",
+      "exam_type": "mcq",
+      "questions": [
+        {
+          "question": "নিচের কোনটি গৃহপালিত প্রাণী?",
+          "options": ["বাঘ", "সিংহ", "গরু", "ভাল্লুক"],
+          "answer": "গরু"
+        },
+        {
+          "question": "কোন প্রাণী 'হাম্বা' ডাক ডাকে?",
+          "options": ["ছাগল", "গরু", "ভেড়া", "ঘোড়া"],
+          "answer": "গরু"
+        }
+      ]
+    },
+    {
+      "class": "1",
+      "subject": "Amar Bangla Boi",
+      "chapter": "পরিবার",
+      "exam_type": "mcq",
+      "questions": [
+        {
+          "question": "পরিবারের প্রধান কে?",
+          "options": ["মা", "বাবা", "দাদু", "দাদি"],
+          "answer": "বাবা"
+        },
+        {
+          "question": "আমরা পরিবারে কী পাই?",
+          "options": ["ঝগড়া", "ভালোবাসা", "রাগ", "কষ্ট"],
+          "answer": "ভালোবাসা"
+        }
+      ]
+    },
+    {
+      "class": "1",
+      "subject": "Amar Bangla Boi",
+      "chapter": "প্রকৃতি",
+      "exam_type": "mcq",
+      "questions": [
+        {
+          "question": "প্রকৃতির সবচেয়ে সুন্দর উপহার কী?",
+          "options": ["গাছপালা", "নদী", "ফুল", "সবগুলো"],
+          "answer": "সবগুলো"
+        },
+        {
+          "question": "সূর্য কোন দিকে ওঠে?",
+          "options": ["পূর্বে", "পশ্চিমে", "উত্তরে", "দক্ষিণে"],
+          "answer": "পূর্বে"
+        }
+      ]
+    },
+    {
+      "class": "1",
+      "subject": "Amar Bangla Boi",
+      "chapter": "দেশপ্রেম",
+      "exam_type": "mcq",
+      "questions": [
+        {
+          "question": "আমাদের জাতীয় ফুল কোনটি?",
+          "options": ["গোলাপ", "শাপলা", "জবা", "কামিনী"],
+          "answer": "শাপলা"
+        },
+        {
+          "question": "দেশকে ভালোবাসা মানে কী?",
+          "options": ["দেশপ্রেম", "খেলা", "পড়াশোনা", "ঘুম"],
+          "answer": "দেশপ্রেম"
+        }
+      ]
+    }
+  ]

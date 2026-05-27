@@ -6,9 +6,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Slider } from '@/components/ui/slider';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useApp } from '@/context/app-context';
@@ -34,15 +31,13 @@ import { getQuestionsForSelection } from '@/lib/sample-questions';
 export default function ExamHubPage() {
   const { examSelection, examConfig, setExamConfig, language } = useApp();
   
-  // State for Exam Setup
   const [phase, setPhase] = useState<'config' | 'ready' | 'exam' | 'result'>('config');
-  
-  // State for Exam Execution
   const [questions, setQuestions] = useState<any[]>([]);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [timer, setTimer] = useState(0);
   const [userAnswers, setUserAnswers] = useState<(number | string | null)[]>([]);
   const [userImages, setUserImages] = useState<(string | null)[]>([]);
+  const [showOnlyAnswers, setShowOnlyAnswers] = useState(false);
   
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -60,13 +55,18 @@ export default function ExamHubPage() {
   const handleStartExam = () => {
     let baseQuestions = [];
     if (examSelection) {
-      baseQuestions = getQuestionsForSelection(examSelection.category, examSelection.subject);
+      // Pass more context to filtered search
+      baseQuestions = getQuestionsForSelection(
+        examSelection.category, 
+        examSelection.subject, 
+        examSelection.class,
+        examSelection.topics?.[0]
+      );
     }
     
     const finalQuestions = [...baseQuestions];
     
-    // Improved generator for when the library is exhausted
-    while (finalQuestions.length < examConfig.count) {
+    while (finalQuestions.length < examConfig.count && finalQuestions.length < 50) {
       const idx = finalQuestions.length + 1;
       const subj = examSelection?.subject || 'General';
       
@@ -76,16 +76,16 @@ export default function ExamHubPage() {
           ? `[AI Practice] Which of the following is a fundamental principle of ${subj} as discussed in lesson #${idx}?`
           : `[AI Practice] Elaborate on the historical development and current practical applications of ${subj} in the context of advanced studies.`,
         options: examConfig.mode === 'MCQ' ? ["The First Principle", "The Second Principle", "Both A and B", "None of the above"] : [],
-        correct: 2,
-        correctAnswer: `A comprehensive answer for ${subj} would include a detailed analysis of theoretical frameworks, practical implementations, and future implications as covered in the standard syllabus.`,
-        explanation: `EduOrbit AI Suggestion: Focus on the core definitions and application-based theories for ${subj} to master this topic.`,
+        correct: 0,
+        correctAnswer: `A comprehensive answer for ${subj} would include a detailed analysis of theoretical frameworks, practical implementations, and future implications.`,
+        explanation: `EduOrbit AI Suggestion: Focus on the core definitions for ${subj} to master this topic.`,
         topic: subj
       });
     }
 
     setQuestions(finalQuestions.slice(0, examConfig.count));
-    setUserAnswers(new Array(examConfig.count).fill(null));
-    setUserImages(new Array(examConfig.count).fill(null));
+    setUserAnswers(new Array(Math.min(finalQuestions.length, examConfig.count)).fill(null));
+    setUserImages(new Array(Math.min(finalQuestions.length, examConfig.count)).fill(null));
     setTimer(examConfig.timeLimit * 60);
     setPhase('exam');
   };
@@ -134,7 +134,7 @@ export default function ExamHubPage() {
               <div>
                 <h1 className="text-4xl font-bold font-headline">{language === 'en' ? 'Session Configuration' : 'সেশন কনফিগারেশন'}</h1>
                 <p className="text-muted-foreground text-lg">
-                  {examSelection ? `${examSelection.category} > ${examSelection.subject}` : (language === 'en' ? 'Voice-enabled practice setup' : 'ভয়েস-চালিত প্র্যাকটিস সেটআপ')}
+                  {examSelection ? `${examSelection.class || ''} > ${examSelection.subject} > ${examSelection.topics?.[0] || 'Whole Book'}` : 'Voice-enabled practice setup'}
                 </p>
               </div>
             </div>
@@ -196,6 +196,7 @@ export default function ExamHubPage() {
   if (phase === 'result') {
     const score = calculateScore();
     const percentage = score !== null ? Math.round((score / questions.length) * 100) : null;
+    const wrongAnswers = questions.length - (score || 0);
 
     return (
       <div className="min-h-screen bg-background flex flex-col">
@@ -210,19 +211,30 @@ export default function ExamHubPage() {
                 {score !== null ? <Trophy className="w-12 h-12" /> : <CheckCircle className="w-12 h-12" />}
               </div>
               <h2 className="text-5xl font-bold mb-2 font-headline">{language === 'en' ? 'Exam Completed' : 'পরীক্ষা সম্পন্ন'}</h2>
+              
               {score !== null && (
-                <div className="mb-8">
-                  <p className="text-2xl font-bold text-muted-foreground">{language === 'en' ? 'Your Score' : 'আপনার স্কোর'}: <span className="text-primary">{score} / {questions.length}</span></p>
-                  <div className="max-w-xs mx-auto mt-4">
+                <div className="mb-8 space-y-4">
+                  <div className="flex justify-center gap-8 text-xl font-bold">
+                    <div className="text-green-600">{language === 'en' ? 'Correct' : 'সঠিক'}: {score}</div>
+                    <div className="text-red-500">{language === 'en' ? 'Wrong' : 'ভুল'}: {wrongAnswers}</div>
+                  </div>
+                  <p className="text-2xl font-bold text-muted-foreground">{language === 'en' ? 'Overall Score' : 'মোট স্কোর'}: <span className="text-primary">{score} / {questions.length}</span></p>
+                  <div className="max-w-xs mx-auto">
                     <Progress value={percentage!} className="h-3" />
                   </div>
                 </div>
               )}
-              <p className="text-muted-foreground mb-8 text-lg">{language === 'en' ? 'Your responses have been processed. Review the detailed answers below.' : 'আপনার উত্তরগুলো প্রসেস করা হয়েছে। নিচে বিস্তারিত উত্তরগুলো দেখুন।'}</p>
               
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button className="rounded-2xl h-12 px-8 font-bold" onClick={() => setPhase('config')}>{language === 'en' ? 'Start New Practice' : 'নতুন প্র্যাকটিস শুরু করুন'}</Button>
-                <Button variant="outline" className="rounded-2xl h-12 px-8 font-bold" onClick={() => window.location.href='/dashboard/student'}>{language === 'en' ? 'Back to Dashboard' : 'ড্যাশবোর্ডে ফিরে যান'}</Button>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
+                <Button className="rounded-2xl h-12 px-8 font-bold" onClick={() => setPhase('config')}>
+                  {language === 'en' ? 'New Practice' : 'নতুন প্র্যাকটিস'}
+                </Button>
+                <Button variant="outline" className="rounded-2xl h-12 px-8 font-bold" onClick={() => setShowOnlyAnswers(!showOnlyAnswers)}>
+                  {showOnlyAnswers ? (language === 'en' ? 'Show All Options' : 'সব অপশন দেখুন') : (language === 'en' ? 'View Answers Only' : 'শুধু উত্তরগুলো দেখুন')}
+                </Button>
+                <Button variant="ghost" className="rounded-2xl h-12 px-8 font-bold" onClick={() => window.location.href='/dashboard/student'}>
+                  {language === 'en' ? 'Back to Dashboard' : 'ড্যাশবোর্ডে ফিরে যান'}
+                </Button>
               </div>
             </Card>
 
@@ -234,7 +246,7 @@ export default function ExamHubPage() {
               <div className="grid gap-6">
                 {questions.map((q, i) => {
                   const isCorrect = examConfig.mode === 'MCQ' && userAnswers[i] === q.correct;
-                  const isWrong = examConfig.mode === 'MCQ' && userAnswers[i] !== null && userAnswers[i] !== q.correct;
+                  const isSkipped = userAnswers[i] === null || userAnswers[i] === '';
                   
                   return (
                     <Card key={i} className="rounded-[32px] border-none shadow-lg overflow-hidden glass">
@@ -247,60 +259,62 @@ export default function ExamHubPage() {
                           {examConfig.mode === 'MCQ' && (
                             <div className={cn(
                               "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider",
-                              isCorrect ? "bg-green-100 text-green-700" : (userAnswers[i] === null ? "bg-muted text-muted-foreground" : "bg-red-100 text-red-700")
+                              isCorrect ? "bg-green-100 text-green-700" : (isSkipped ? "bg-muted text-muted-foreground" : "bg-red-100 text-red-700")
                             )}>
-                              {isCorrect ? (language === 'en' ? "Correct" : "সঠিক") : (userAnswers[i] === null ? (language === 'en' ? "Skipped" : "বাদ দেওয়া") : (language === 'en' ? "Incorrect" : "ভুল"))}
+                              {isCorrect ? (language === 'en' ? "Correct" : "সঠিক") : (isSkipped ? (language === 'en' ? "Skipped" : "বাদ দেওয়া") : (language === 'en' ? "Incorrect" : "ভুল"))}
                             </div>
                           )}
                         </div>
                       </CardHeader>
                       <CardContent className="space-y-4">
                         {examConfig.mode === 'MCQ' ? (
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            {q.options.map((opt: string, idx: number) => (
-                              <div 
-                                key={idx}
-                                className={cn(
-                                  "p-4 rounded-2xl border-2 flex items-center gap-3 text-sm",
-                                  idx === q.correct ? "border-green-500 bg-green-50" : 
-                                  idx === userAnswers[i] ? "border-red-500 bg-red-50" : "border-muted opacity-60"
-                                )}
-                              >
-                                <div className={cn(
-                                  "w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-bold",
-                                  idx === q.correct ? "bg-green-500 text-white" : "bg-muted text-muted-foreground"
-                                )}>
-                                  {String.fromCharCode(65 + idx)}
-                                </div>
-                                <span className={cn("font-medium", idx === q.correct ? "text-green-700" : "")}>{opt}</span>
-                                {idx === q.correct && <Check className="w-4 h-4 text-green-600 ml-auto" />}
+                          <div className="grid grid-cols-1 gap-3">
+                            {showOnlyAnswers ? (
+                              <div className="p-4 rounded-2xl border-2 border-green-500 bg-green-50 flex items-center gap-3">
+                                <Check className="w-5 h-5 text-green-600" />
+                                <span className="font-bold text-green-700">
+                                  {language === 'en' ? 'Correct Answer' : 'সঠিক উত্তর'}: {q.options[q.correct]}
+                                </span>
                               </div>
-                            ))}
+                            ) : (
+                              q.options.map((opt: string, idx: number) => {
+                                const isSelected = userAnswers[i] === idx;
+                                const isCorrectOpt = idx === q.correct;
+                                return (
+                                  <div 
+                                    key={idx}
+                                    className={cn(
+                                      "p-4 rounded-2xl border-2 flex items-center gap-3 text-sm transition-all",
+                                      isCorrectOpt ? "border-green-500 bg-green-50" : 
+                                      (isSelected && !isCorrectOpt) ? "border-red-500 bg-red-50" : "border-muted opacity-80"
+                                    )}
+                                  >
+                                    <div className={cn(
+                                      "w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-bold",
+                                      isCorrectOpt ? "bg-green-500 text-white" : "bg-muted text-muted-foreground"
+                                    )}>
+                                      {String.fromCharCode(65 + idx)}
+                                    </div>
+                                    <span className={cn("font-medium", isCorrectOpt ? "text-green-700 font-bold" : "")}>{opt}</span>
+                                    
+                                    <div className="ml-auto">
+                                      {isCorrectOpt && <Check className="w-5 h-5 text-green-600" />}
+                                      {isSelected && !isCorrectOpt && <X className="w-5 h-5 text-red-500" />}
+                                    </div>
+                                  </div>
+                                );
+                              })
+                            )}
                           </div>
                         ) : (
                           <div className="space-y-4">
                             <div className="bg-muted/30 p-4 rounded-2xl">
                               <p className="text-xs font-bold text-muted-foreground mb-2 uppercase">{language === 'en' ? 'Your Answer' : 'আপনার উত্তর'}:</p>
                               <p className="text-sm italic">{userAnswers[i] || (language === 'en' ? "No answer provided." : "কোন উত্তর দেওয়া হয়নি।")}</p>
-                              {userImages[i] && (
-                                <div className="mt-3">
-                                  <img src={userImages[i]!} alt="Handwritten Answer" className="max-h-40 rounded-lg shadow-sm" />
-                                </div>
-                              )}
                             </div>
                             <div className="bg-green-50 border border-green-100 p-4 rounded-2xl">
-                              <p className="text-xs font-bold text-green-600 mb-2 uppercase">{language === 'en' ? 'Expected Answer / Explanation' : 'প্রত্যাশিত উত্তর / ব্যাখ্যা'}:</p>
-                              <p className="text-sm text-green-800">{q.correctAnswer || (language === 'en' ? "A complete explanation including key formulas and concepts will be evaluated by AI." : "মূল সূত্র ও কনসেপ্টসহ একটি পূর্ণাঙ্গ ব্যাখ্যা এআই দ্বারা মূল্যায়ন করা হবে।")}</p>
-                            </div>
-                          </div>
-                        )}
-                        
-                        {(q.explanation || q.topic) && (
-                          <div className="flex gap-3 bg-blue-50/50 p-4 rounded-2xl border border-blue-100">
-                            <AlertCircle className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
-                            <div>
-                              <p className="text-xs font-bold text-blue-600 mb-1 uppercase">Study Tip {q.topic ? `[${q.topic}]` : ""}</p>
-                              <p className="text-sm text-blue-900">{q.explanation || (language === 'en' ? "Focus on the fundamental principles of this concept to improve your accuracy." : "নির্ভুলতা বাড়াতে এই কনসেপ্টের মূল নীতিগুলোর দিকে মনোযোগ দিন।")}</p>
+                              <p className="text-xs font-bold text-green-600 mb-2 uppercase">{language === 'en' ? 'Expected Answer' : 'প্রত্যাশিত উত্তর'}:</p>
+                              <p className="text-sm text-green-800 font-bold">{q.correctAnswer}</p>
                             </div>
                           </div>
                         )}
@@ -389,10 +403,10 @@ export default function ExamHubPage() {
                       />
                       <div className="flex items-center justify-between">
                         <Button variant="outline" onClick={() => fileInputRef.current?.click()} className="rounded-full gap-3 h-12 px-6 border-2">
-                          <Camera className="w-5 h-5 text-primary" /> {language === 'en' ? 'Upload Handwriting Photo' : 'হাতের লেখার ছবি আপলোড করুন'}
+                          <Camera className="w-5 h-5 text-primary" /> {language === 'en' ? 'Upload Photo' : 'ছবি আপলোড'}
                         </Button>
                         <input type="file" className="hidden" ref={fileInputRef} accept="image/*" onChange={handleImageUpload} />
-                        {userImages[currentQuestion] && <div className="text-sm font-bold text-green-600 flex items-center gap-2"><Check className="w-4 h-4" /> {language === 'en' ? 'Image Uploaded' : 'ছবি আপলোড হয়েছে'}</div>}
+                        {userImages[currentQuestion] && <div className="text-sm font-bold text-green-600 flex items-center gap-2"><Check className="w-4 h-4" /> Uploaded</div>}
                       </div>
                     </div>
                   )}
@@ -421,10 +435,10 @@ export default function ExamHubPage() {
               <CardHeader className="pb-4">
                 <div className="flex items-center gap-2 mb-1">
                   <LayoutGrid className="w-5 h-5 text-primary" />
-                  <CardTitle className="text-lg font-headline">{language === 'en' ? 'Question Navigator' : 'প্রশ্ন নেভিগেটর'}</CardTitle>
+                  <CardTitle className="text-lg font-headline">{language === 'en' ? 'Navigator' : 'নেভিগেটর'}</CardTitle>
                 </div>
                 <CardDescription className="flex justify-between items-center">
-                  <span>{language === 'en' ? 'Answered' : 'উত্তর দেওয়া হয়েছে'}: {answeredCount}/{questions.length}</span>
+                  <span>{answeredCount}/{questions.length}</span>
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -437,17 +451,12 @@ export default function ExamHubPage() {
                         "w-full aspect-square rounded-xl font-bold text-sm transition-all flex items-center justify-center relative shadow-sm border-2",
                         currentQuestion === i 
                           ? "bg-primary text-white border-primary ring-4 ring-primary/20 scale-110 z-10" 
-                          : (userAnswers[i] !== null && userAnswers[i] !== '') || userImages[i] !== null
+                          : (userAnswers[i] !== null && userAnswers[i] !== '')
                             ? "bg-green-100 text-green-700 border-green-200"
                             : "bg-muted/50 text-muted-foreground border-transparent hover:border-primary/30"
                       )}
                     >
                       {i + 1}
-                      {((userAnswers[i] !== null && userAnswers[i] !== '') || userImages[i] !== null) && currentQuestion !== i && (
-                        <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center text-white border border-white">
-                          <Check className="w-2.5 h-2.5" />
-                        </div>
-                      )}
                     </button>
                   ))}
                 </div>
@@ -458,4 +467,12 @@ export default function ExamHubPage() {
       </main>
     </div>
   );
+}
+
+function Label({ children, className, ...props }: any) {
+  return <label className={cn("text-sm font-medium leading-none", className)} {...props}>{children}</label>;
+}
+
+function Textarea({ className, ...props }: any) {
+  return <textarea className={cn("flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50", className)} {...props} />;
 }
