@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -16,17 +17,19 @@ import {
   ChevronLeft, 
   Settings2, 
   FileText, 
-  X,
   Camera,
   Orbit,
   LayoutGrid,
   Zap,
   Trophy,
   CheckCircle2,
-  XCircle
+  XCircle,
+  Loader2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getQuestionsForSelection } from '@/lib/sample-questions';
+import { createWorker } from 'tesseract.js';
+import toast from 'react-hot-toast';
 
 export default function ExamHubPage() {
   const { examSelection, examConfig, setExamConfig, language } = useApp();
@@ -38,6 +41,7 @@ export default function ExamHubPage() {
   const [userAnswers, setUserAnswers] = useState<(number | string | null)[]>([]);
   const [userImages, setUserImages] = useState<(string | null)[]>([]);
   const [showOnlyAnswers, setShowOnlyAnswers] = useState(false);
+  const [isProcessingOcr, setIsProcessingOcr] = useState(false);
   
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -48,7 +52,7 @@ export default function ExamHubPage() {
       }, 1000);
       return () => clearInterval(interval);
     } else if (phase === 'exam' && timer === 0) {
-      setPhase('result');
+      handleFinalSubmission();
     }
   }, [phase, timer]);
 
@@ -59,17 +63,16 @@ export default function ExamHubPage() {
         examSelection.category, 
         examSelection.subject, 
         examSelection.class,
-        examSelection.topics, // Pass full array
-        examConfig.count      // Pass requested count for balancing
+        examSelection.topics,
+        examConfig.count,
+        examConfig.mode
       );
     }
     
     let finalQuestions = [...baseQuestions];
     
-    // Fallback generator if user wants more than library has
     while (finalQuestions.length < examConfig.count && finalQuestions.length < 100) {
       const subj = examSelection?.subject || 'General Topic';
-      // Pick a topic from selection for the AI generated question label
       const topicLabel = examSelection?.topics && examSelection.topics.length > 0 
         ? examSelection.topics[finalQuestions.length % examSelection.topics.length]
         : 'Core Concepts';
@@ -83,7 +86,8 @@ export default function ExamHubPage() {
         correct: 0,
         correctAnswer: `A comprehensive answer for ${subj} requires detailed analysis of ${topicLabel}.`,
         explanation: `EduOrbit Tip: Review the specific sub-topics in ${topicLabel} to master this area.`,
-        topic: topicLabel
+        topic: topicLabel,
+        type: examConfig.mode
       });
     }
 
@@ -102,29 +106,65 @@ export default function ExamHubPage() {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setIsProcessingOcr(true);
       const reader = new FileReader();
-      reader.onloadend = () => {
+      reader.onloadend = async () => {
+        const base64 = reader.result as string;
         const newImages = [...userImages];
-        newImages[currentQuestion] = reader.result as string;
+        newImages[currentQuestion] = base64;
         setUserImages(newImages);
+
+        // Perform OCR
+        try {
+          const worker = await createWorker('eng+ben');
+          const { data: { text } } = await worker.recognize(base64);
+          await worker.terminate();
+          
+          if (text.trim()) {
+            const newAns = [...userAnswers];
+            newAns[currentQuestion] = text.trim();
+            setUserAnswers(newAns);
+            toast.success(language === 'en' ? "Text extracted from image!" : "ছবি থেকে টেক্সট বের করা হয়েছে!");
+          }
+        } catch (err) {
+          console.error("OCR Error:", err);
+          toast.error(language === 'en' ? "Failed to read text from image" : "ছবি থেকে টেক্সট পড়তে ব্যর্থ হয়েছে");
+        } finally {
+          setIsProcessingOcr(false);
+        }
       };
       reader.readAsDataURL(file);
     }
   };
 
-  const answeredCount = userAnswers.filter(a => a !== null && a !== '').length;
+  const handleFinalSubmission = () => {
+    setPhase('result');
+  };
 
   const calculateScore = () => {
-    if (examConfig.mode !== 'MCQ') return null;
+    if (examConfig.mode !== 'MCQ') {
+      // For written, we'll do a basic matching check
+      let score = 0;
+      questions.forEach((q, i) => {
+        const userAns = (userAnswers[i] as string || '').toLowerCase().trim();
+        const correctAns = (q.correctAnswer || '').toLowerCase().trim();
+        if (userAns && (userAns.includes(correctAns) || correctAns.includes(userAns))) {
+          score++;
+        }
+      });
+      return score;
+    }
     let score = 0;
     questions.forEach((q, i) => {
       if (userAnswers[i] === q.correct) score++;
     });
     return score;
   };
+
+  const answeredCount = userAnswers.filter(a => a !== null && a !== '').length;
 
   if (phase === 'config') {
     return (
@@ -201,8 +241,8 @@ export default function ExamHubPage() {
 
   if (phase === 'result') {
     const score = calculateScore();
-    const percentage = score !== null ? Math.round((score / questions.length) * 100) : null;
-    const wrongAnswers = questions.length - (score || 0);
+    const percentage = Math.round((score / questions.length) * 100);
+    const wrongAnswers = questions.length - score;
 
     return (
       <div className="min-h-screen bg-background flex flex-col">
@@ -212,28 +252,26 @@ export default function ExamHubPage() {
             <Card className="rounded-[40px] shadow-2xl overflow-hidden border-none glass p-12 text-center">
               <div className={cn(
                 "w-24 h-24 rounded-[32px] flex items-center justify-center mx-auto mb-6",
-                score !== null && percentage !== null && percentage >= 70 ? "bg-green-100 text-green-600" : "bg-primary/10 text-primary"
+                percentage >= 70 ? "bg-green-100 text-green-600" : "bg-primary/10 text-primary"
               )}>
-                {score !== null ? <Trophy className="w-12 h-12" /> : <CheckCircle className="w-12 h-12" />}
+                <Trophy className="w-12 h-12" />
               </div>
               <h2 className="text-5xl font-bold mb-2 font-headline">{language === 'en' ? 'Exam Completed' : 'পরীক্ষা সম্পন্ন'}</h2>
               
-              {score !== null && (
-                <div className="mb-8 space-y-4">
-                  <div className="flex justify-center gap-8 text-xl font-bold">
-                    <div className="text-green-600 flex items-center gap-2">
-                      <CheckCircle2 className="w-5 h-5" /> {language === 'en' ? 'Correct' : 'সঠিক'}: {score}
-                    </div>
-                    <div className="text-red-500 flex items-center gap-2">
-                      <XCircle className="w-5 h-5" /> {language === 'en' ? 'Wrong' : 'ভুল'}: {wrongAnswers}
-                    </div>
+              <div className="mb-8 space-y-4">
+                <div className="flex justify-center gap-8 text-xl font-bold">
+                  <div className="text-green-600 flex items-center gap-2">
+                    <CheckCircle2 className="w-5 h-5" /> {language === 'en' ? 'Correct' : 'সঠিক'}: {score}
                   </div>
-                  <p className="text-2xl font-bold text-muted-foreground">{language === 'en' ? 'Overall Score' : 'মোট স্কোর'}: <span className="text-primary">{score} / {questions.length}</span></p>
-                  <div className="max-w-xs mx-auto">
-                    <Progress value={percentage!} className="h-3" />
+                  <div className="text-red-500 flex items-center gap-2">
+                    <XCircle className="w-5 h-5" /> {language === 'en' ? 'Wrong' : 'ভুল'}: {wrongAnswers}
                   </div>
                 </div>
-              )}
+                <p className="text-2xl font-bold text-muted-foreground">{language === 'en' ? 'Overall Score' : 'মোট স্কোর'}: <span className="text-primary">{score} / {questions.length}</span></p>
+                <div className="max-w-xs mx-auto">
+                  <Progress value={percentage} className="h-3" />
+                </div>
+              </div>
               
               <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
                 <Button className="rounded-2xl h-12 px-8 font-bold" onClick={() => setPhase('config')}>
@@ -255,7 +293,14 @@ export default function ExamHubPage() {
               
               <div className="grid gap-6">
                 {questions.map((q, i) => {
-                  const isCorrect = examConfig.mode === 'MCQ' && userAnswers[i] === q.correct;
+                  let isCorrect = false;
+                  if (q.type === 'MCQ') {
+                    isCorrect = userAnswers[i] === q.correct;
+                  } else {
+                    const userAns = (userAnswers[i] as string || '').toLowerCase().trim();
+                    const correctAns = (q.correctAnswer || '').toLowerCase().trim();
+                    isCorrect = userAns && (userAns.includes(correctAns) || correctAns.includes(userAns));
+                  }
                   const isSkipped = userAnswers[i] === null || userAnswers[i] === '';
                   
                   return (
@@ -266,18 +311,16 @@ export default function ExamHubPage() {
                              <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center font-bold text-sm shrink-0">{i + 1}</div>
                              <CardTitle className="text-xl font-body leading-tight">{q.q}</CardTitle>
                           </div>
-                          {examConfig.mode === 'MCQ' && (
-                            <div className={cn(
-                              "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider",
-                              isCorrect ? "bg-green-100 text-green-700" : (isSkipped ? "bg-muted text-muted-foreground" : "bg-red-100 text-red-700")
-                            )}>
-                              {isCorrect ? (language === 'en' ? "Correct" : "সঠিক") : (isSkipped ? (language === 'en' ? "Skipped" : "বাদ দেওয়া") : (language === 'en' ? "Incorrect" : "ভুল"))}
-                            </div>
-                          )}
+                          <div className={cn(
+                            "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shrink-0",
+                            isCorrect ? "bg-green-100 text-green-700" : (isSkipped ? "bg-muted text-muted-foreground" : "bg-red-100 text-red-700")
+                          )}>
+                            {isCorrect ? (language === 'en' ? "Correct" : "সঠিক") : (isSkipped ? (language === 'en' ? "Skipped" : "বাদ দেওয়া") : (language === 'en' ? "Incorrect" : "ভুল"))}
+                          </div>
                         </div>
                       </CardHeader>
                       <CardContent className="space-y-4">
-                        {examConfig.mode === 'MCQ' ? (
+                        {q.type === 'MCQ' ? (
                           <div className="grid grid-cols-1 gap-3">
                             {showOnlyAnswers ? (
                               <div className="p-4 rounded-2xl border-2 border-green-500 bg-green-50 flex items-center justify-between gap-3">
@@ -287,7 +330,7 @@ export default function ExamHubPage() {
                                     {language === 'en' ? 'Correct Answer' : 'সঠিক উত্তর'}: {q.options[q.correct]}
                                   </span>
                                 </div>
-                                <Check className="w-6 h-6 text-green-600" />
+                                <CheckCircle2 className="w-6 h-6 text-green-600" />
                               </div>
                             ) : (
                               q.options.map((opt: string, idx: number) => {
@@ -297,7 +340,7 @@ export default function ExamHubPage() {
                                   <div 
                                     key={idx}
                                     className={cn(
-                                      "p-4 rounded-2xl border-2 flex items-center justify-between text-sm transition-all relative",
+                                      "p-4 rounded-2xl border-2 flex items-center justify-between text-sm transition-all",
                                       isCorrectOpt ? "border-green-500 bg-green-50" : 
                                       (isSelected && !isCorrectOpt) ? "border-red-500 bg-red-50" : "border-muted opacity-80"
                                     )}
@@ -311,7 +354,6 @@ export default function ExamHubPage() {
                                       </div>
                                       <span className={cn("font-medium", isCorrectOpt ? "text-green-700 font-bold" : "")}>{opt}</span>
                                     </div>
-                                    
                                     <div className="flex items-center gap-2">
                                       {isCorrectOpt && <CheckCircle2 className="w-6 h-6 text-green-600" />}
                                       {isSelected && !isCorrectOpt && <XCircle className="w-6 h-6 text-red-500" />}
@@ -365,7 +407,7 @@ export default function ExamHubPage() {
           <div className={cn("flex items-center gap-3 font-mono font-bold text-2xl px-4 py-1.5 rounded-2xl bg-muted")}>
              <Clock className="w-6 h-6 text-accent" /> {formatTime(timer)}
           </div>
-          <Button variant="destructive" className="rounded-xl h-12 px-6 font-bold" onClick={() => setPhase('result')}>{language === 'en' ? 'Submit' : 'জমা দিন'}</Button>
+          <Button variant="destructive" className="rounded-xl h-12 px-6 font-bold" onClick={handleFinalSubmission}>{language === 'en' ? 'Submit' : 'জমা দিন'}</Button>
         </div>
       </nav>
 
@@ -412,22 +454,36 @@ export default function ExamHubPage() {
                     </div>
                   ) : (
                     <div className="space-y-8">
-                      <textarea 
-                        placeholder={language === 'en' ? "Type your answer here..." : "আপনার উত্তর এখানে লিখুন..."}
-                        className="flex min-h-[250px] w-full rounded-[32px] p-8 text-xl border-2 glass shadow-inner ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                        value={userAnswers[currentQuestion] as string || ''}
-                        onChange={(e: any) => {
-                          const newAns = [...userAnswers];
-                          newAns[currentQuestion] = e.target.value;
-                          setUserAnswers(newAns);
-                        }}
-                      />
+                      <div className="relative">
+                        <textarea 
+                          placeholder={language === 'en' ? "Type your answer here..." : "আপনার উত্তর এখানে লিখুন..."}
+                          className="flex min-h-[250px] w-full rounded-[32px] p-8 text-xl border-2 glass shadow-inner ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                          value={userAnswers[currentQuestion] as string || ''}
+                          onChange={(e: any) => {
+                            const newAns = [...userAnswers];
+                            newAns[currentQuestion] = e.target.value;
+                            setUserAnswers(newAns);
+                          }}
+                          disabled={isProcessingOcr}
+                        />
+                        {isProcessingOcr && (
+                          <div className="absolute inset-0 bg-white/60 flex flex-col items-center justify-center rounded-[32px] backdrop-blur-sm">
+                             <Loader2 className="w-12 h-12 text-primary animate-spin mb-4" />
+                             <p className="font-bold text-primary">{language === 'en' ? "Analyzing Handwriting..." : "হাতের লেখা বিশ্লেষণ করা হচ্ছে..."}</p>
+                          </div>
+                        )}
+                      </div>
                       <div className="flex items-center justify-between">
-                        <Button variant="outline" onClick={() => fileInputRef.current?.click()} className="rounded-full gap-3 h-12 px-6 border-2">
+                        <Button 
+                          variant="outline" 
+                          onClick={() => fileInputRef.current?.click()} 
+                          className="rounded-full gap-3 h-12 px-6 border-2"
+                          disabled={isProcessingOcr}
+                        >
                           <Camera className="w-5 h-5 text-primary" /> {language === 'en' ? 'Upload Photo' : 'ছবি আপলোড'}
                         </Button>
                         <input type="file" className="hidden" ref={fileInputRef} accept="image/*" onChange={handleImageUpload} />
-                        {userImages[currentQuestion] && <div className="text-sm font-bold text-green-600 flex items-center gap-2"><Check className="w-4 h-4" /> Uploaded</div>}
+                        {userImages[currentQuestion] && <div className="text-sm font-bold text-green-600 flex items-center gap-2"><Check className="w-4 h-4" /> {language === 'en' ? "Uploaded" : "আপলোড করা হয়েছে"}</div>}
                       </div>
                     </div>
                   )}
@@ -442,7 +498,7 @@ export default function ExamHubPage() {
               <Button 
                 onClick={() => {
                   if (currentQuestion + 1 < questions.length) setCurrentQuestion(prev => prev + 1);
-                  else setPhase('result');
+                  else handleFinalSubmission();
                 }} 
                 className="rounded-full px-12 h-16 text-xl font-bold shadow-2xl"
               >

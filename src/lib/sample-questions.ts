@@ -1,4 +1,6 @@
+
 import class1Data from '@/firebase/class1.json';
+import writtenClass1Data from '@/firebase/writtenclass1.json';
 
 export interface SampleQuestion {
   id: string;
@@ -12,17 +14,16 @@ export interface SampleQuestion {
   topic?: string;
   class?: string;
   chapter?: string;
+  type: 'MCQ' | 'Written';
 }
 
-// Convert Class 1 JSON data to SampleQuestion format
-const processedClass1Questions: SampleQuestion[] = [];
-
+// Convert Class 1 MCQ data
+const processedClass1Mcq: SampleQuestion[] = [];
 class1Data.forEach((section: any, sectionIdx: number) => {
   section.questions.forEach((qObj: any, qIdx: number) => {
-    // Find index of the correct answer string in the options array
     const correctIndex = qObj.options.indexOf(qObj.answer);
-    processedClass1Questions.push({
-      id: `c1-${sectionIdx}-${qIdx}`,
+    processedClass1Mcq.push({
+      id: `c1-mcq-${sectionIdx}-${qIdx}`,
       category: 'Academic',
       class: 'Class 1',
       subject: section.subject,
@@ -31,35 +32,53 @@ class1Data.forEach((section: any, sectionIdx: number) => {
       options: qObj.options,
       correct: correctIndex !== -1 ? correctIndex : 0,
       correctAnswer: qObj.answer,
-      topic: section.chapter
+      topic: section.chapter,
+      type: 'MCQ'
+    });
+  });
+});
+
+// Convert Class 1 Written data
+const processedClass1Written: SampleQuestion[] = [];
+writtenClass1Data.forEach((section: any, sectionIdx: number) => {
+  section.questions.forEach((qObj: any, qIdx: number) => {
+    processedClass1Written.push({
+      id: `c1-wr-${sectionIdx}-${qIdx}`,
+      category: 'Academic',
+      class: 'Class 1',
+      subject: section.subject,
+      chapter: section.chapter,
+      q: qObj.question,
+      correctAnswer: qObj.answer,
+      topic: section.chapter,
+      type: 'Written'
     });
   });
 });
 
 export const SAMPLE_QUESTIONS: SampleQuestion[] = [
-  ...processedClass1Questions,
+  ...processedClass1Mcq,
+  ...processedClass1Written,
   // --- GOV JOBS: BCS BANGLA ---
-  { id: 'gj-bn-1', category: 'Gov Jobs', subject: 'Bangla', q: 'বাংলাদেশের জাতীয় কবি কে?', options: ['রবীন্দ্রনাথ ঠাকুর', 'কাজী নজরুল ইসলাম', 'জীবনানন্দ দাশ', 'সুকান্ত ভট্টাচার্য'], correct: 1, explanation: 'কাজী নজরুল ইসলাম বাংলাদেশের জাতীয় কবি।', topic: 'Literature' },
-  { id: 'gj-bn-2', category: 'Gov Jobs', subject: 'Bangla', q: '“আমার সোনার বাংলা” গানটি কে রচনা করেন?', options: ['নজরুল ইসলাম', 'রবীন্দ্রনাথ ঠাকুর', 'লালন শাহ', 'জসীমউদ্দীন'], correct: 1, explanation: 'রবীন্দ্রনাথ ঠাকুর বাংলাদেশের জাতীয় সংগীতের রচয়িতা।', topic: 'National Symbols' },
+  { id: 'gj-bn-1', category: 'Gov Jobs', subject: 'Bangla', q: 'বাংলাদেশের জাতীয় কবি কে?', options: ['রবীন্দ্রনাথ ঠাকুর', 'কাজী নজরুল ইসলাম', 'জীবনানন্দ দাশ', 'সুকান্ত ভট্টাচার্য'], correct: 1, explanation: 'কাজী নজরুল ইসলাম বাংলাদেশের জাতীয় কবি।', topic: 'Literature', type: 'MCQ' },
+  { id: 'gj-bn-2', category: 'Gov Jobs', subject: 'Bangla', q: '“আমার সোনার বাংলা” গানটি কে রচনা করেন?', options: ['নজরুল ইসলাম', 'রবীন্দ্রনাথ ঠাকুর', 'লালন শাহ', 'জসীমউদ্দীন'], correct: 1, explanation: 'রবীন্দ্রনাথ ঠাকুর বাংলাদেশের জাতীয় সংগীতের রচয়িতা।', topic: 'National Symbols', type: 'MCQ' },
   
   // --- ADMISSION: MEDICAL BIOLOGY ---
-  { id: 'adm-bio-1', category: 'Admission', subject: 'Biology', q: 'Which organ is responsible for filtering blood?', options: ['Heart', 'Lungs', 'Kidneys', 'Liver'], correct: 2, explanation: 'The kidneys filter waste products from the blood to produce urine.', topic: 'Human Physiology' },
+  { id: 'adm-bio-1', category: 'Admission', subject: 'Biology', q: 'Which organ is responsible for filtering blood?', options: ['Heart', 'Lungs', 'Kidneys', 'Liver'], correct: 2, explanation: 'The kidneys filter waste products from the blood to produce urine.', topic: 'Human Physiology', type: 'MCQ' },
   
   // --- SKILLS: WEB DEV ---
-  { id: 'sk-web-1', category: 'Skills', subject: 'Web Development', q: 'What does CSS stand for?', options: ['Creative Style Sheets', 'Cascading Style Sheets', 'Computer Style Sheets', 'Colorful Style Sheets'], correct: 1, explanation: 'Cascading Style Sheets (CSS) is used for styling web pages.', topic: 'HTML/CSS' }
+  { id: 'sk-web-1', category: 'Skills', subject: 'Web Development', q: 'What does CSS stand for?', options: ['Creative Style Sheets', 'Cascading Style Sheets', 'Computer Style Sheets', 'Colorful Style Sheets'], correct: 1, explanation: 'Cascading Style Sheets (CSS) is used for styling web pages.', topic: 'HTML/CSS', type: 'MCQ' }
 ];
 
-/**
- * Retrieves questions based on selection, balancing multiple chapters in equal ratio.
- */
 export const getQuestionsForSelection = (
   category: string, 
   subject?: string, 
   className?: string, 
   chapters?: string[], 
-  requestedCount: number = 10
+  requestedCount: number = 10,
+  mode: 'MCQ' | 'Written' = 'MCQ'
 ) => {
-  let filtered = SAMPLE_QUESTIONS.filter(q => q.category === category);
+  let filtered = SAMPLE_QUESTIONS.filter(q => q.category === category && q.type === mode);
   
   if (className) {
     const classId = className.replace('Class ', '').trim();
@@ -71,12 +90,10 @@ export const getQuestionsForSelection = (
     filtered = filtered.filter(q => q.subject.toLowerCase().includes(searchSub));
   }
 
-  // If no specific chapters or whole book, return filtered list (shuffled)
   if (!chapters || chapters.length === 0 || chapters.includes('Whole Book') || chapters.includes('All Topics') || chapters.includes('Whole Course')) {
     return filtered.sort(() => Math.random() - 0.5);
   }
 
-  // Equal Ratio Logic: Group questions by chapter
   const chapterPools: Record<string, SampleQuestion[]> = {};
   chapters.forEach(ch => {
     const searchChapter = ch.trim();
@@ -85,7 +102,6 @@ export const getQuestionsForSelection = (
       (q.topic && q.topic.trim() === searchChapter)
     );
     if (pool.length > 0) {
-      // Shuffle individual pools
       chapterPools[searchChapter] = pool.sort(() => Math.random() - 0.5);
     }
   });
@@ -94,25 +110,16 @@ export const getQuestionsForSelection = (
   if (activeChapters.length === 0) return [];
 
   const result: SampleQuestion[] = [];
-  let currentChapterIdx = 0;
-
-  // Round-robin selection to ensure equal ratio
   while (result.length < requestedCount) {
     let questionsAddedInLoop = 0;
-    
     for (let i = 0; i < activeChapters.length; i++) {
       if (result.length >= requestedCount) break;
-      
-      const chName = activeChapters[i];
-      const pool = chapterPools[chName];
-      
+      const pool = chapterPools[activeChapters[i]];
       if (pool.length > 0) {
         result.push(pool.shift()!);
         questionsAddedInLoop++;
       }
     }
-
-    // Break if all pools are exhausted
     if (questionsAddedInLoop === 0) break;
   }
 
