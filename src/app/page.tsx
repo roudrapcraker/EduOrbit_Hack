@@ -16,7 +16,8 @@ import {
   Rocket, 
   Target,
   Zap,
-  CheckCircle2
+  CheckCircle2,
+  FileText
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useApp } from '@/context/app-context';
@@ -46,6 +47,7 @@ export default function Home() {
     { title: t.featReadiness, desc: t.featReadinessDesc, icon: Target },
     { title: t.featMocks, desc: t.featMocksDesc, icon: Zap },
     { title: t.featHandwriting, desc: t.featHandwritingDesc, icon: BookOpen },
+    { title: t.featNotes, desc: t.featNotesDesc, icon: FileText, href: "/note-generator" },
   ];
 
   const steps = [
@@ -142,8 +144,16 @@ export default function Home() {
                 <div className="w-14 h-14 shrink-0 bg-primary/10 rounded-2xl flex items-center justify-center text-primary">
                   <feature.icon className="w-7 h-7" />
                 </div>
-                <div>
-                  <h3 className="text-xl font-bold mb-2 font-headline">{feature.title}</h3>
+                <div className="flex-1">
+                  {feature.href ? (
+                    <Link href={feature.href}>
+                      <h3 className="text-xl font-bold mb-2 font-headline hover:text-primary transition-colors cursor-pointer flex items-center gap-2">
+                        {feature.title} <Zap className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+                      </h3>
+                    </Link>
+                  ) : (
+                    <h3 className="text-xl font-bold mb-2 font-headline">{feature.title}</h3>
+                  )}
                   <p className="text-muted-foreground leading-relaxed">{feature.desc}</p>
                 </div>
               </motion.div>
