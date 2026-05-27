@@ -24,7 +24,7 @@ class1Data.forEach((section: any, sectionIdx: number) => {
     processedClass1Questions.push({
       id: `c1-${sectionIdx}-${qIdx}`,
       category: 'Academic',
-      class: section.class,
+      class: 'Class 1',
       subject: section.subject,
       chapter: section.chapter,
       q: qObj.question,
@@ -49,7 +49,16 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
   { id: 'sk-web-1', category: 'Skills', subject: 'Web Development', q: 'What does CSS stand for?', options: ['Creative Style Sheets', 'Cascading Style Sheets', 'Computer Style Sheets', 'Colorful Style Sheets'], correct: 1, explanation: 'Cascading Style Sheets (CSS) is used for styling web pages.', topic: 'HTML/CSS' }
 ];
 
-export const getQuestionsForSelection = (category: string, subject?: string, className?: string, chapter?: string) => {
+/**
+ * Retrieves questions based on selection, balancing multiple chapters in equal ratio.
+ */
+export const getQuestionsForSelection = (
+  category: string, 
+  subject?: string, 
+  className?: string, 
+  chapters?: string[], 
+  requestedCount: number = 10
+) => {
   let filtered = SAMPLE_QUESTIONS.filter(q => q.category === category);
   
   if (className) {
@@ -62,14 +71,50 @@ export const getQuestionsForSelection = (category: string, subject?: string, cla
     filtered = filtered.filter(q => q.subject.toLowerCase().includes(searchSub));
   }
 
-  if (chapter && chapter !== 'Whole Book' && chapter !== 'All Topics' && chapter !== 'Whole Course') {
-    // Standardize Bengali text handling for matching
-    const searchChapter = chapter.trim();
-    filtered = filtered.filter(q => 
+  // If no specific chapters or whole book, return filtered list (shuffled)
+  if (!chapters || chapters.length === 0 || chapters.includes('Whole Book') || chapters.includes('All Topics') || chapters.includes('Whole Course')) {
+    return filtered.sort(() => Math.random() - 0.5);
+  }
+
+  // Equal Ratio Logic: Group questions by chapter
+  const chapterPools: Record<string, SampleQuestion[]> = {};
+  chapters.forEach(ch => {
+    const searchChapter = ch.trim();
+    const pool = filtered.filter(q => 
       (q.chapter && q.chapter.trim() === searchChapter) || 
       (q.topic && q.topic.trim() === searchChapter)
     );
+    if (pool.length > 0) {
+      // Shuffle individual pools
+      chapterPools[searchChapter] = pool.sort(() => Math.random() - 0.5);
+    }
+  });
+
+  const activeChapters = Object.keys(chapterPools);
+  if (activeChapters.length === 0) return [];
+
+  const result: SampleQuestion[] = [];
+  let currentChapterIdx = 0;
+
+  // Round-robin selection to ensure equal ratio
+  while (result.length < requestedCount) {
+    let questionsAddedInLoop = 0;
+    
+    for (let i = 0; i < activeChapters.length; i++) {
+      if (result.length >= requestedCount) break;
+      
+      const chName = activeChapters[i];
+      const pool = chapterPools[chName];
+      
+      if (pool.length > 0) {
+        result.push(pool.shift()!);
+        questionsAddedInLoop++;
+      }
+    }
+
+    // Break if all pools are exhausted
+    if (questionsAddedInLoop === 0) break;
   }
 
-  return filtered;
+  return result;
 };

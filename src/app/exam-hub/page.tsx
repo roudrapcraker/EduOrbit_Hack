@@ -59,7 +59,8 @@ export default function ExamHubPage() {
         examSelection.category, 
         examSelection.subject, 
         examSelection.class,
-        examSelection.topics?.[0]
+        examSelection.topics, // Pass full array
+        examConfig.count      // Pass requested count for balancing
       );
     }
     
@@ -68,26 +69,31 @@ export default function ExamHubPage() {
     // Fallback generator if user wants more than library has
     while (finalQuestions.length < examConfig.count && finalQuestions.length < 100) {
       const subj = examSelection?.subject || 'General Topic';
-      const topic = examSelection?.topics?.[0] || 'Core Concepts';
+      // Pick a topic from selection for the AI generated question label
+      const topicLabel = examSelection?.topics && examSelection.topics.length > 0 
+        ? examSelection.topics[finalQuestions.length % examSelection.topics.length]
+        : 'Core Concepts';
       
       finalQuestions.push({
         id: `ai-${finalQuestions.length}`,
         q: examConfig.mode === 'MCQ' 
-          ? `[AI Practice] Which of the following is a fundamental principle of ${subj} as discussed in "${topic}"?`
-          : `[AI Practice] Discuss the core concepts of ${subj} with respect to the section on "${topic}".`,
+          ? `[AI Practice] Which of the following is a fundamental principle of ${subj} as discussed in "${topicLabel}"?`
+          : `[AI Practice] Discuss the core concepts of ${subj} with respect to the section on "${topicLabel}".`,
         options: examConfig.mode === 'MCQ' ? ["Standard Approach", "Alternative Theory", "Empirical Evidence", "Integrated Model"] : [],
         correct: 0,
-        correctAnswer: `A comprehensive answer for ${subj} requires detailed analysis of ${topic}.`,
-        explanation: `EduOrbit Tip: Review the specific sub-topics in ${topic} to master this area.`,
-        topic: topic
+        correctAnswer: `A comprehensive answer for ${subj} requires detailed analysis of ${topicLabel}.`,
+        explanation: `EduOrbit Tip: Review the specific sub-topics in ${topicLabel} to master this area.`,
+        topic: topicLabel
       });
     }
 
-    setQuestions(finalQuestions.slice(0, examConfig.count));
-    setUserAnswers(new Array(Math.min(finalQuestions.length, examConfig.count)).fill(null));
-    setUserImages(new Array(Math.min(finalQuestions.length, examConfig.count)).fill(null));
+    const sliced = finalQuestions.slice(0, examConfig.count);
+    setQuestions(sliced);
+    setUserAnswers(new Array(sliced.length).fill(null));
+    setUserImages(new Array(sliced.length).fill(null));
     setTimer(examConfig.timeLimit * 60);
     setPhase('exam');
+    setCurrentQuestion(0);
   };
 
   const formatTime = (seconds: number) => {
@@ -134,7 +140,7 @@ export default function ExamHubPage() {
               <div>
                 <h1 className="text-4xl font-bold font-headline">{language === 'en' ? 'Session Configuration' : 'সেশন কনফিগারেশন'}</h1>
                 <p className="text-muted-foreground text-lg">
-                  {examSelection ? `${examSelection.class || ''} > ${examSelection.subject} > ${examSelection.topics?.[0] || 'Whole Book'}` : 'Custom practice setup'}
+                  {examSelection ? `${examSelection.class || ''} > ${examSelection.subject} > ${examSelection.topics?.length > 1 ? `${examSelection.topics.length} Chapters` : (examSelection.topics?.[0] || 'Whole Book')}` : 'Custom practice setup'}
                 </p>
               </div>
             </div>
@@ -291,7 +297,7 @@ export default function ExamHubPage() {
                                   <div 
                                     key={idx}
                                     className={cn(
-                                      "p-4 rounded-2xl border-2 flex items-center justify-between text-sm transition-all",
+                                      "p-4 rounded-2xl border-2 flex items-center justify-between text-sm transition-all relative",
                                       isCorrectOpt ? "border-green-500 bg-green-50" : 
                                       (isSelected && !isCorrectOpt) ? "border-red-500 bg-red-50" : "border-muted opacity-80"
                                     )}
